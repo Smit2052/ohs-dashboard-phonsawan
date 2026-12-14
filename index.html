@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>ระบบบริหารจัดการงานอาชีวอนามัยและความปลอดภัย | รพ.โพนสวรรค์</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Sarabun & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons & Chart.js -->
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+
+  <!-- Custom Styles & Official A4 Print -->
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased overflow-x-hidden">
+
+  <!-- ================= 1. LOGIN & SIGN UP OVERLAY ================= -->
+  <div id="login-overlay" class="fixed inset-0 z-[200] bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 flex items-center justify-center p-4 overflow-y-auto transition-opacity duration-300">
+    <div class="bg-white/95 backdrop-blur-md w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-white/20 my-auto">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 text-center text-white">
+        <div class="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-2.5 shadow-inner border border-white/20">
+          <i data-lucide="shield-check" class="w-8 h-8 text-white"></i>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">ระบบอาชีวอนามัยและความปลอดภัย</h1>
+        <p class="text-emerald-100 text-sm mt-0.5">โรงพยาบาลโพนสวรรค์ จังหวัดนครพนม (OHS Dashboard)</p>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1.5 mx-6 mt-5 rounded-2xl border border-slate-200/80">
+        <button type="button" id="auth-tab-login" class="py-2 rounded-xl text-sm font-bold bg-white text-emerald-700 shadow-xs transition flex items-center justify-center gap-1.5">
+          <i data-lucide="log-in" class="w-4 h-4"></i> เข้าสู่ระบบ
+        </button>
+        <button type="button" id="auth-tab-register" class="py-2 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1.5">
+          <i data-lucide="user-plus" class="w-4 h-4"></i> สมัครลงชื่อเข้าใช้
+        </button>
+      </div>
+
+      <!-- PANEL 1: LOGIN FORM -->
+      <form id="login-form" class="p-6 pt-5 space-y-4">
+        <div id="login-error-box" class="hidden bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm flex items-start gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 mt-0.5 shrink-0"></i>
+          <span id="login-error-text"></span>
+        </div>
+
+        <div>
+          <label for="login-username" class="block text-sm font-semibold text-slate-700 mb-1.5">ชื่อผู้ใช้งาน (Username)</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+            <input type="text" id="login-username" autocomplete="username" placeholder="กรอกชื่อผู้ใช้งาน" class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" required>
+          </div>
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-sm font-semibold text-slate-700 mb-1.5">รหัสผ่าน (Password)</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+            <input type="password" id="login-password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" required>
+          </div>
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold py-3 rounded-xl shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i> <span>เข้าสู่ระบบ</span>
+        </button>
+
+        <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3 text-xs text-emerald-900 flex items-start gap-2">
+          <i data-lucide="shield" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+          <span>เชื่อมต่อฐานข้อมูลจริงผ่าน Google Apps Script แบบเข้ารหัส SHA-256 พร้อมระบบป้องกันการสุ่มรหัสผ่านและตรวจสอบสิทธิ์ทุกคำสั่ง</span>
+        </div>
+      </form>
+
+      <!-- PANEL 2: REGISTER FORM -->
+      <form id="register-form" class="hidden p-6 pt-5 space-y-3.5 max-h-[70vh] overflow-y-auto">
+        <div id="reg-message-box" class="hidden px-4 py-3 rounded-xl text-xs sm:text-sm flex items-start gap-2 border">
+          <i id="reg-message-icon" data-lucide="alert-circle" class="w-4 h-4 mt-0.5 shrink-0"></i>
+          <span id="reg-message-text"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="reg-name" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ - นามสกุล <span class="text-rose-500">*</span></label>
+            <input type="text" id="reg-name" placeholder="เช่น นายสมชาย ใจดี" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" required>
+          </div>
+          <div>
+            <label for="reg-role" class="block text-xs font-semibold text-slate-700 mb-1">ตำแหน่ง / หน่วยงาน <span class="text-rose-500">*</span></label>
+            <input type="text" id="reg-role" placeholder="เช่น จป.วิชาชีพ / พยาบาล" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" required>
+          </div>
+        </div>
+
+        <div>
+          <label for="reg-username" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้งาน (ภาษาอังกฤษ/ตัวเลข 3–32 ตัว) <span class="text-rose-500">*</span></label>
+          <input type="text" id="reg-username" autocomplete="off" placeholder="เช่น somchai01" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" required>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน <span class="text-rose-500">*</span></label>
+            <input type="password" id="reg-password" autocomplete="new-password" placeholder="อย่างน้อย 6 ตัวอักษร" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" required>
+          </div>
+          <div>
+            <label for="reg-password-confirm" class="block text-xs font-semibold text-slate-700 mb-1">ยืนยันรหัสผ่าน <span class="text-rose-500">*</span></label>
+            <input type="password" id="reg-password-confirm" autocomplete="new-password" placeholder="กรอกรหัสผ่านอีกครั้ง" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" required>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700">เลือกงาน / เมนูที่ต้องการขอเข้าใช้งาน</label>
+            <span class="text-[11px] text-slate-500">แอดมินพิจารณาอนุมัติ</span>
+          </div>
+          <div id="reg-task-checkboxes" class="grid grid-cols-2 gap-1.5 text-xs"></div>
+        </div>
+
+        <button type="submit" id="reg-submit-btn" class="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-teal-600/20 transition flex items-center justify-center gap-2">
+          <i data-lucide="user-plus" class="w-4 h-4"></i> <span>ยืนยันการสมัครสมาชิก</span>
+        </button>
+
+        <p class="text-[11px] text-center text-slate-500">
+          บัญชีใหม่จะได้รับสิทธิ์เฉพาะ <strong>แดชบอร์ดรวม</strong> เบื้องต้น และส่งคำขอไปยังผู้ดูแลระบบ (ไม่สามารถขอสิทธิ์ Admin เองได้)
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= 2. MAIN APPLICATION LAYOUT ================= -->
+  <div id="main-layout" class="hidden min-h-screen flex transition-opacity duration-300 opacity-0">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden backdrop-blur-xs"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0 transition-all duration-300 -translate-x-full lg:translate-x-0 shadow-xl">
+      <div id="sidebar-brand-wrap" class="h-16 px-4 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-3 overflow-hidden">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div class="sidebar-text leading-tight overflow-hidden">
+            <h2 class="font-bold text-white text-sm truncate">OHS รพ.โพนสวรรค์</h2>
+            <p class="text-[11px] text-emerald-400 truncate">อาชีวอนามัยและความปลอดภัย</p>
+          </div>
+        </div>
+        <button type="button" id="btn-sidebar-collapse" title="ย่อ/ขยายเมนู" class="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">
+          <i id="sidebar-toggle-icon" data-lucide="panel-left-close" class="w-4 h-4"></i>
+        </button>
+        <button type="button" id="btn-mobile-sidebar-close" title="ปิดเมนู" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <p class="sidebar-section-label px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">ภาพรวม</p>
+
+        <button type="button" id="menu-dashboard" data-view="dashboard" title="แดชบอร์ดรวมทุกระบบ" class="menu-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-emerald-600 text-white shadow">
+          <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">แดชบอร์ดรวม</span>
+        </button>
+
+        <button type="button" id="menu-report" data-view="report" title="ศูนย์รายงานข้อมูล" class="menu-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="file-spreadsheet" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">ดึงรายงานข้อมูล</span>
+        </button>
+
+        <p class="sidebar-section-label px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider pt-4 mb-2">ระบบจัดการข้อมูลจริง</p>
+
+        <button type="button" id="menu-pm25" data-view="pm25" title="แดชบอร์ดค่าฝุ่น PM2.5" class="menu-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="wind" class="w-5 h-5 text-amber-400 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">ค่าฝุ่น PM2.5</span>
+        </button>
+
+        <button type="button" id="menu-fire" data-view="fire" title="ระบบตรวจเช็คถังดับเพลิง" class="menu-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="flame" class="w-5 h-5 text-rose-400 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">ตรวจเช็คถังดับเพลิง</span>
+        </button>
+
+        <button type="button" id="menu-emergency" data-view="emergency" title="ระบบตรวจเช็คไฟฉุกเฉิน" class="menu-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-yellow-400 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">ตรวจเช็คไฟฉุกเฉิน</span>
+        </button>
+
+        <button type="button" id="menu-restroom-check" data-view="restroom-check" title="ระบบบันทึกความสะอาดห้องน้ำ" class="menu-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="droplets" class="w-5 h-5 text-sky-400 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">บันทึกความสะอาดห้องน้ำ</span>
+        </button>
+
+        <button type="button" id="menu-restroom-cert" data-view="restroom-cert" title="ระบบใบรับรองมาตรฐานส้วม HAS" class="menu-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="file-badge-2" class="w-5 h-5 text-amber-300 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">ใบรับรองส้วม HAS</span>
+        </button>
+
+        <button type="button" id="menu-chemical" data-view="chemical" title="ทะเบียนคัดกรองสารเคมี" class="menu-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="test-tubes" class="w-5 h-5 text-purple-400 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">คัดกรองสารเคมี</span>
+        </button>
+
+        <button type="button" id="menu-chlorine" data-view="chlorine" title="ตรวจคลอรีนอิสระในน้ำประปา" class="menu-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="flask-conical" class="w-5 h-5 text-cyan-400 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">ตรวจคลอรีนน้ำประปา</span>
+        </button>
+
+        <div id="admin-section-divider" class="pt-4">
+          <p class="sidebar-section-label px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">ผู้ดูแลระบบ</p>
+          <button type="button" id="menu-settings" data-view="settings" title="การตั้งค่าระบบและสิทธิ์ผู้ใช้งาน" class="menu-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+            <i data-lucide="settings" class="w-5 h-5 text-slate-400 shrink-0"></i>
+            <span class="sidebar-text whitespace-nowrap">การตั้งค่า (Admin)</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="p-3 border-t border-slate-800 shrink-0">
+        <button type="button" id="btn-logout" title="ออกจากระบบ" class="menu-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-rose-400 hover:bg-rose-500/15 hover:text-rose-300 transition">
+          <i data-lucide="log-out" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">ออกจากระบบ</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- TOP HEADER -->
+      <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="btn-mobile-sidebar-open" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <h1 id="header-title" class="text-base sm:text-lg font-bold text-slate-800 truncate">แดชบอร์ดรวมทุกระบบ</h1>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <div id="api-status-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span id="api-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="api-status-text">เชื่อมต่อ Google Sheets จริง</span>
+          </div>
+
+          <button type="button" id="btn-open-change-password" title="เปลี่ยนรหัสผ่าน" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+          </button>
+
+          <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+            <div class="text-right hidden sm:block leading-tight">
+              <p id="user-name-display" class="text-sm font-semibold text-slate-800">-</p>
+              <p id="user-role-display" class="text-xs text-slate-500">-</p>
+            </div>
+            <div id="user-avatar-badge" class="w-9 h-9 rounded-full bg-emerald-600 text-white font-bold text-sm flex items-center justify-center border-2 border-emerald-500/30 shadow-xs">U</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT VIEWS -->
+      <main class="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
+
+        <!-- ================= VIEW 1: แดชบอร์ดรวมทุกระบบ ================= -->
+        <section id="view-dashboard" class="view-section space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-800">ภาพรวมความปลอดภัยและสิ่งแวดล้อม</h2>
+              <p class="text-sm text-slate-500">ข้อมูลจริงจากทั้ง 5 ระบบย่อยและฐานข้อมูลกลาง รพ.โพนสวรรค์ • อัปเดตล่าสุด: <span id="dash-updated-at">-</span></p>
+            </div>
+            <button type="button" id="btn-refresh-dashboard" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-4 py-2 rounded-xl text-sm font-medium shadow-xs flex items-center gap-2 transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-600"></i> รีเฟรชข้อมูลจริง
+            </button>
+          </div>
+
+          <!-- 7 Live KPI Cards (ZERO Mock Numbers) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200 hover:shadow-md transition">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500 uppercase">ถังดับเพลิงในระบบ</p>
+                  <h3 class="text-3xl font-bold text-slate-800 mt-2"><span id="kpi-fire">-</span> <span class="text-sm font-normal text-slate-500">ถัง</span></h3>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="flame" class="w-6 h-6"></i></div>
+              </div>
+              <p id="kpi-fire-sub" class="text-xs text-slate-500 font-medium mt-3">กำลังโหลดข้อมูล...</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200 hover:shadow-md transition">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500 uppercase">ไฟฉุกเฉินในระบบ</p>
+                  <h3 class="text-3xl font-bold text-slate-800 mt-2"><span id="kpi-emergency">-</span> <span class="text-sm font-normal text-slate-500">จุด</span></h3>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="lightbulb" class="w-6 h-6"></i></div>
+              </div>
+              <p id="kpi-emergency-sub" class="text-xs text-slate-500 font-medium mt-3">กำลังโหลดข้อมูล...</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200 hover:shadow-md transition">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500 uppercase">ค่าฝุ่น PM2.5 ล่าสุด</p>
+                  <h3 class="text-3xl font-bold text-slate-800 mt-2"><span id="kpi-pm25">-</span> <span class="text-sm font-normal text-slate-500">µg/m³</span></h3>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center"><i data-lucide="wind" class="w-6 h-6"></i></div>
+              </div>
+              <p id="kpi-pm25-sub" class="text-xs text-slate-500 font-medium mt-3">กำลังโหลดข้อมูล...</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200 hover:shadow-md transition">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500 uppercase">จุดห้องน้ำ / บันทึกความสะอาด</p>
+                  <h3 class="text-3xl font-bold text-sky-600 mt-2"><span id="kpi-restroom">-</span> <span class="text-sm font-normal text-slate-500">โซน</span></h3>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="droplets" class="w-6 h-6"></i></div>
+              </div>
+              <p id="kpi-restroom-sub" class="text-xs text-slate-500 font-medium mt-3">กำลังโหลดข้อมูล...</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200 hover:shadow-md transition">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500 uppercase">ใบรับรองส้วม HAS</p>
+                  <h3 class="text-3xl font-bold text-emerald-600 mt-2"><span id="kpi-cert">-</span> <span class="text-sm font-normal text-slate-500">แห่ง</span></h3>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="file-badge-2" class="w-6 h-6"></i></div>
+              </div>
+              <p id="kpi-cert-sub" class="text-xs text-slate-500 font-medium mt-3">กำลังโหลดข้อมูล...</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200 hover:shadow-md transition">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500 uppercase">คัดกรองสารเคมี</p>
+                  <h3 class="text-3xl font-bold text-purple-600 mt-2"><span id="kpi-chemical">-</span> <span class="text-sm font-normal text-slate-500">คน</span></h3>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"><i data-lucide="test-tubes" class="w-6 h-6"></i></div>
+              </div>
+              <p id="kpi-chemical-sub" class="text-xs text-slate-500 font-medium mt-3">กำลังโหลดข้อมูล...</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200 hover:shadow-md transition sm:col-span-2">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500 uppercase">ตรวจคลอรีนอิสระในน้ำประปา (เดือนนี้)</p>
+                  <h3 class="text-3xl font-bold text-cyan-600 mt-2"><span id="kpi-chlorine">-</span> <span id="kpi-chlorine-rate" class="text-sm font-normal text-slate-500">ครั้ง</span></h3>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center"><i data-lucide="flask-conical" class="w-6 h-6"></i></div>
+              </div>
+              <p id="kpi-chlorine-sub" class="text-xs text-cyan-700 font-medium mt-3">เกณฑ์มาตรฐานกรมอนามัย: ต้นท่อ 0.5–1.0 mg/L | กลางท่อ/ปลายท่อ 0.2–0.5 mg/L</p>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200 lg:col-span-2">
+              <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="bar-chart-3" class="w-5 h-5 text-emerald-600"></i> แนวโน้มการบันทึกตรวจสอบรายเดือน (6 เดือนล่าสุด)
+              </h3>
+              <div class="h-64"><canvas id="mainTrendChart"></canvas></div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+              <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="pie-chart" class="w-5 h-5 text-emerald-600"></i> ความพร้อมใช้งานและผ่านเกณฑ์ (%)
+              </h3>
+              <div class="h-64"><canvas id="mainReadinessChart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Real-Time Alerts Table -->
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="bell-ring" class="w-5 h-5 text-rose-500"></i> รายการแจ้งเตือนชำรุด / ไม่ผ่านเกณฑ์ (คำนวณจากข้อมูลจริง)
+              </h3>
+              <span id="dash-alert-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 รายการ</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">ระบบงาน</th>
+                    <th class="py-3 px-4 font-semibold">จุดตรวจ / รหัสอุปกรณ์</th>
+                    <th class="py-3 px-4 font-semibold">รายละเอียดปัญหา</th>
+                    <th class="py-3 px-4 font-semibold">วันที่/เวลา</th>
+                    <th class="py-3 px-4 font-semibold">ระดับ</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-alerts-tbody" class="divide-y divide-slate-100">
+                  <tr><td colspan="5" class="py-8 text-center text-slate-400">กำลังโหลดข้อมูลแจ้งเตือน...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 2: ศูนย์รายงานข้อมูล (REPORTING CENTER) ================= -->
+        <section id="view-report" class="view-section hidden space-y-6">
+          <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                  <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-600"></i> ศูนย์รายงานข้อมูลและส่งออก CSV (UTF-8 BOM)
+                </h2>
+                <p class="text-sm text-slate-500">ดึงสรุปรายการจริงจากฐานข้อมูล Google Sheets พร้อมเปิดใช้งานใน Microsoft Excel ภาษาไทยได้ทันที</p>
+              </div>
+              <button type="button" id="btn-export-report-csv" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow flex items-center gap-2 transition">
+                <i data-lucide="download" class="w-4 h-4"></i> ส่งออกไฟล์ CSV
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">เลือกระบบข้อมูล</label>
+                <select id="report-system-select" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="all">ทุกระบบรวมกัน</option>
+                  <option value="pm25">ค่าฝุ่น PM2.5 (รายวัน)</option>
+                  <option value="fire">ตรวจเช็คถังดับเพลิง</option>
+                  <option value="emergency">ตรวจเช็คไฟฉุกเฉิน</option>
+                  <option value="restroom">ความสะอาดห้องน้ำ</option>
+                  <option value="cert">ใบรับรองส้วม HAS</option>
+                  <option value="chemical">คัดกรองสารเคมี</option>
+                  <option value="chlorine">คลอรีนน้ำประปา</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ตั้งแต่วันที่</label>
+                <input type="date" id="report-start-date" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ถึงวันที่</label>
+                <input type="date" id="report-end-date" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-500">
+              </div>
+              <div class="flex items-end">
+                <button type="button" id="btn-load-report" class="w-full bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition">
+                  <i data-lucide="search" class="w-4 h-4"></i> แสดงรายงานข้อมูลจริง
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="px-6 py-3.5 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="font-bold text-slate-800 text-sm">ผลลัพธ์รายงาน</h3>
+              <span id="report-row-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">0 รายการ</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 whitespace-nowrap">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">ระบบ</th>
+                    <th class="py-3 px-4 font-semibold">วันที่</th>
+                    <th class="py-3 px-4 font-semibold">รหัสอ้างอิง</th>
+                    <th class="py-3 px-4 font-semibold">รายการ / สถานที่</th>
+                    <th class="py-3 px-4 font-semibold">รายละเอียด</th>
+                    <th class="py-3 px-4 font-semibold">สถานะ</th>
+                  </tr>
+                </thead>
+                <tbody id="report-results-tbody" class="divide-y divide-slate-100">
+                  <tr><td colspan="6" class="py-8 text-center text-slate-400">กดปุ่ม "แสดงรายงานข้อมูลจริง" เพื่อดึงข้อมูล</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 3: แดชบอร์ดค่าฝุ่น PM2.5 (NATIVE UI — NO IFRAME) ================= -->
+        <section id="view-pm25" class="view-section hidden space-y-6">
+          <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="wind" class="w-6 h-6"></i></div>
+              <div>
+                <h2 class="text-lg font-bold text-slate-800">แดชบอร์ดค่าฝุ่น PM2.5 อำเภอโพนสวรรค์ (Native Data)</h2>
+                <p class="text-xs text-slate-500">ดึงข้อมูลจริงจาก GISTDA เช็คฝุ่น + ฐานข้อมูล Phonsawan_Hospital_PM25_DB • อัปเดต: <span id="pm25-updated-at">-</span></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-refresh-pm25" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i> รีเฟรช
+              </button>
+              <a href="https://phonsawan-pm25-dashboard.vercel.app/" target="_blank" rel="noopener noreferrer" class="bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> เปิดระบบต้นทาง (แท็บใหม่)
+              </a>
+            </div>
+          </div>
+
+          <!-- PM2.5 Hero KPI Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-xs font-semibold text-slate-500">ค่าฝุ่น PM2.5 ปัจจุบัน (<span id="pm25-station-name">ต.โพนสวรรค์</span>)</p>
+              <div class="flex items-baseline gap-2 mt-2">
+                <h3 id="pm25-current-val" class="text-4xl font-extrabold text-slate-800">-</h3>
+                <span class="text-sm text-slate-500">µg/m³</span>
+              </div>
+              <span id="pm25-level-badge" class="inline-block mt-2.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">-</span>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-xs font-semibold text-slate-500">ค่าเฉลี่ย 24 ชั่วโมง / AQI</p>
+              <h3 class="text-3xl font-bold text-slate-800 mt-2"><span id="pm25-avg24">-</span> <span class="text-sm font-normal text-slate-500">µg/m³</span></h3>
+              <p class="text-xs text-slate-600 mt-2.5">ดัชนีคุณภาพอากาศ (AQI): <strong id="pm25-aqi">-</strong></p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-xs font-semibold text-slate-500">สภาพอากาศปัจจุบัน (Open-Meteo)</p>
+              <h3 class="text-3xl font-bold text-sky-600 mt-2"><span id="pm25-temp">-</span> <span class="text-sm font-normal text-slate-500">°C</span></h3>
+              <p id="pm25-weather-sub" class="text-xs text-slate-500 mt-2.5">ลม - กม./ชม. • โอกาสฝน -%</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-xs font-semibold text-slate-500">ข้อมูลย้อนหลังในฐานข้อมูล</p>
+              <h3 class="text-3xl font-bold text-emerald-600 mt-2"><span id="pm25-days-count">0</span> <span class="text-sm font-normal text-slate-500">วัน</span></h3>
+              <p class="text-xs text-slate-500 mt-2.5">บันทึกจากสถานี 481001 และสถานีอ้างอิง 88t</p>
+            </div>
+          </div>
+
+          <!-- PM2.5 Charts -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+              <h3 class="font-bold text-slate-800 mb-3 text-sm">แนวโน้ม PM2.5 รายชั่วโมงล่าสุด & พยากรณ์ 6 ชม. (µg/m³)</h3>
+              <div class="h-64"><canvas id="pm25HourlyChart"></canvas></div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+              <h3 class="font-bold text-slate-800 mb-3 text-sm">แนวโน้มค่าเฉลี่ยและค่าสูงสุด PM2.5 รายวัน (µg/m³)</h3>
+              <div class="h-64"><canvas id="pm25DailyChart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Nearby Subdistricts Grid -->
+          <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200 space-y-3">
+            <h3 class="font-bold text-slate-800 text-sm">ค่าฝุ่น PM2.5 รายตำบลในอำเภอโพนสวรรค์และสถานีอ้างอิง</h3>
+            <div id="pm25-nearby-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          </div>
+
+          <!-- Daily History Table -->
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-slate-800 text-sm">ประวัติสรุปค่าฝุ่น PM2.5 รายวัน (จาก Google Sheets จริง)</h3>
+              <input type="text" id="pm25-search" placeholder="ค้นหาวันที่ / สถานี..." class="px-3 py-1.5 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-amber-500 w-56">
+            </div>
+            <div class="overflow-x-auto max-h-96 overflow-y-auto">
+              <table class="w-full text-left text-sm whitespace-nowrap">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 sticky top-0">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">วันที่</th>
+                    <th class="py-3 px-4 font-semibold">สถานี</th>
+                    <th class="py-3 px-4 font-semibold">เฉลี่ย (µg/m³)</th>
+                    <th class="py-3 px-4 font-semibold">ต่ำสุด–สูงสุด</th>
+                    <th class="py-3 px-4 font-semibold">เวลาสูงสุด</th>
+                    <th class="py-3 px-4 font-semibold">AQI สูงสุด</th>
+                    <th class="py-3 px-4 font-semibold">ระดับคุณภาพอากาศ</th>
+                  </tr>
+                </thead>
+                <tbody id="pm25-history-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 4: ระบบตรวจเช็คถังดับเพลิง ================= -->
+        <section id="view-fire" class="view-section hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800">แดชบอร์ดและทะเบียนตรวจเช็คถังดับเพลิง</h2>
+              <p class="text-xs text-slate-500">เชื่อมข้อมูลจริงจากระบบ FireCheck รพ.โพนสวรรค์ และทะเบียนกลาง Google Sheets</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="https://phonsawan-firecheck.vercel.app/" target="_blank" rel="noopener noreferrer" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> เปิดระบบต้นทาง (แท็บใหม่)
+              </a>
+              <button type="button" id="btn-open-fire-add" class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium px-4 py-2 rounded-xl shadow flex items-center gap-2 transition">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> ลงทะเบียนถังดับเพลิงใหม่
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">ถังดับเพลิงทั้งหมด</p>
+              <h3 class="text-2xl font-bold text-slate-800 mt-1"><span id="fire-stat-total">0</span> <span class="text-sm font-normal text-slate-500">ถัง</span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">ตรวจเช็คแล้วเดือนนี้</p>
+              <h3 class="text-2xl font-bold text-emerald-600 mt-1"><span id="fire-stat-inspected">0</span> <span class="text-sm font-normal text-slate-500">ถัง</span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">พร้อมใช้ / รอตรวจ</p>
+              <h3 class="text-2xl font-bold text-blue-600 mt-1"><span id="fire-stat-ready">0</span> <span id="fire-stat-pending-note" class="text-xs font-normal text-slate-500"></span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">ชำรุด / รอส่งซ่อม</p>
+              <h3 class="text-2xl font-bold text-rose-600 mt-1"><span id="fire-stat-damaged">0</span> <span class="text-sm font-normal text-slate-500">ถัง</span></h3>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+              <h3 class="font-semibold text-slate-800 mb-4 text-sm">จำนวนถังดับเพลิงแยกตามอาคาร</h3>
+              <div class="h-60"><canvas id="fireBarChart"></canvas></div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+              <h3 class="font-semibold text-slate-800 mb-4 text-sm">สัดส่วนประเภทถังดับเพลิง</h3>
+              <div class="h-60"><canvas id="fireDoughnutChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="fire-search" placeholder="ค้นหารหัสถัง, อาคาร, จุดติดตั้ง..." class="px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-rose-500 outline-none w-64">
+                <select id="fire-building-filter" class="border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none bg-slate-50">
+                  <option value="">ทุกอาคาร</option>
+                </select>
+              </div>
+              <button type="button" id="btn-refresh-fire" class="text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> รีเฟรช
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm whitespace-nowrap">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">รหัสถัง</th>
+                    <th class="py-3 px-4 font-semibold">ประเภท</th>
+                    <th class="py-3 px-4 font-semibold">ขนาด</th>
+                    <th class="py-3 px-4 font-semibold">อาคาร</th>
+                    <th class="py-3 px-4 font-semibold">จุดติดตั้ง</th>
+                    <th class="py-3 px-4 font-semibold">สถานะ</th>
+                    <th class="py-3 px-4 font-semibold">แหล่งข้อมูล</th>
+                    <th class="py-3 px-4 font-semibold text-center">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="fire-registry-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 5: ระบบตรวจเช็คไฟฉุกเฉิน ================= -->
+        <section id="view-emergency" class="view-section hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800">แดชบอร์ดและทะเบียนตรวจเช็คไฟฉุกเฉิน</h2>
+              <p class="text-xs text-slate-500">เชื่อมข้อมูลจริงจากระบบ emergency-lighting-phonsawan และทะเบียนกลาง Google Sheets</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="https://emergency-lighting-phonsawan.vercel.app/" target="_blank" rel="noopener noreferrer" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> เปิดระบบต้นทาง (แท็บใหม่)
+              </a>
+              <button type="button" id="btn-open-emergency-add" class="bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium px-4 py-2 rounded-xl shadow flex items-center gap-2 transition">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> ลงทะเบียนไฟฉุกเฉินใหม่
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">ไฟฉุกเฉินทั้งหมด</p>
+              <h3 class="text-2xl font-bold text-slate-800 mt-1"><span id="em-stat-total">0</span> <span class="text-sm font-normal text-slate-500">จุด</span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">ตรวจเช็คแล้วเดือนนี้</p>
+              <h3 class="text-2xl font-bold text-amber-600 mt-1"><span id="em-stat-inspected">0</span> <span class="text-sm font-normal text-slate-500">จุด</span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">สำรองไฟปกติ</p>
+              <h3 class="text-2xl font-bold text-emerald-600 mt-1"><span id="em-stat-normal">0</span> <span class="text-sm font-normal text-slate-500">จุด</span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">ชำรุด / แบตเสื่อม</p>
+              <h3 class="text-2xl font-bold text-rose-600 mt-1"><span id="em-stat-broken">0</span> <span class="text-sm font-normal text-slate-500">จุด</span></h3>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+            <h3 class="font-semibold text-slate-800 mb-4 text-sm">สถิติความพร้อมใช้งานและผลการตรวจไฟฉุกเฉิน</h3>
+            <div class="h-56"><canvas id="emergencyBarChart"></canvas></div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <input type="text" id="emergency-search" placeholder="ค้นหารหัสไฟ, อาคาร, จุดติดตั้ง..." class="px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 outline-none w-64">
+              <button type="button" id="btn-refresh-emergency" class="text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> รีเฟรช
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm whitespace-nowrap">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">รหัสอุปกรณ์</th>
+                    <th class="py-3 px-4 font-semibold">ประเภทไฟฉุกเฉิน</th>
+                    <th class="py-3 px-4 font-semibold">อาคาร</th>
+                    <th class="py-3 px-4 font-semibold">จุดติดตั้ง</th>
+                    <th class="py-3 px-4 font-semibold">สถานะ</th>
+                    <th class="py-3 px-4 font-semibold text-center">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="emergency-registry-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 6: ระบบบันทึกความสะอาดห้องน้ำ ================= -->
+        <section id="view-restroom-check" class="view-section hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800">แดชบอร์ดและทะเบียนบันทึกความสะอาดห้องน้ำ</h2>
+              <p class="text-xs text-slate-500">เชื่อมข้อมูลจริงจากระบบ phonsawan-restroom-report และทะเบียนกลาง Google Sheets</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="https://phonsawan-restroom-report.vercel.app/" target="_blank" rel="noopener noreferrer" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> เปิดระบบต้นทาง (แท็บใหม่)
+              </a>
+              <button type="button" id="btn-open-restroom-add" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-xl shadow flex items-center gap-2 transition">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> ลงทะเบียนห้องน้ำใหม่
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">จุดห้องน้ำทั้งหมด</p>
+              <h3 class="text-2xl font-bold text-slate-800 mt-1"><span id="rr-stat-zones">0</span> <span class="text-sm font-normal text-slate-500">โซน</span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">บันทึกทำความสะอาด (วันนี้ / เดือนนี้)</p>
+              <h3 class="text-2xl font-bold text-sky-600 mt-1"><span id="rr-stat-today">0</span> <span id="rr-stat-month" class="text-sm font-normal text-slate-500">/ 0 ครั้ง</span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">สถานะสะอาดพร้อมใช้</p>
+              <h3 class="text-2xl font-bold text-emerald-600 mt-1"><span id="rr-stat-clean">0</span> <span class="text-sm font-normal text-slate-500">โซน</span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">พบปัญหา / อุปกรณ์ชำรุด</p>
+              <h3 class="text-2xl font-bold text-rose-600 mt-1"><span id="rr-stat-issues">0</span> <span class="text-sm font-normal text-slate-500">รายการ</span></h3>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+            <h3 class="font-semibold text-slate-800 mb-4 text-sm">สถิติการบันทึกความสะอาดห้องน้ำรายวัน</h3>
+            <div class="h-56"><canvas id="restroomBarChart"></canvas></div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <input type="text" id="restroom-search" placeholder="ค้นหารหัสห้องน้ำ, อาคาร, ผู้รับผิดชอบ..." class="px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none w-64">
+              <button type="button" id="btn-refresh-restroom" class="text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> รีเฟรช
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm whitespace-nowrap">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">รหัสจุดตรวจ</th>
+                    <th class="py-3 px-4 font-semibold">ประเภท</th>
+                    <th class="py-3 px-4 font-semibold">อาคาร / โซน</th>
+                    <th class="py-3 px-4 font-semibold">จุดติดตั้ง</th>
+                    <th class="py-3 px-4 font-semibold">ผู้รับผิดชอบ / ผู้ตรวจล่าสุด</th>
+                    <th class="py-3 px-4 font-semibold">สถานะ</th>
+                    <th class="py-3 px-4 font-semibold text-center">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="restroom-registry-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 7: ระบบใบรับรองมาตรฐานส้วม HAS ================= -->
+        <section id="view-restroom-cert" class="view-section hidden space-y-6">
+          <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="file-badge-2" class="w-5 h-5 text-amber-500"></i> แดชบอร์ดและทะเบียนใบรับรองมาตรฐานส้วมสาธารณะ (HAS)
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">ดึงข้อมูลคำร้องจริงจากระบบ thai-restroom-cert (ปกปิดข้อมูลส่วนบุคคลตามหลักความปลอดภัย)</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-refresh-cert" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> รีเฟรช
+              </button>
+              <a href="https://thai-restroom-cert.vercel.app/" target="_blank" rel="noopener noreferrer" class="bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> เปิดระบบต้นทาง (แท็บใหม่)
+              </a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">คำร้อง/ใบรับรองทั้งหมด</p>
+              <h3 class="text-2xl font-bold text-slate-800 mt-1"><span id="cert-stat-all">0</span> <span class="text-sm font-normal text-slate-500">แห่ง</span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">ผ่านมาตรฐาน HAS</p>
+              <h3 class="text-2xl font-bold text-emerald-600 mt-1"><span id="cert-stat-approved">0</span> <span class="text-sm font-normal text-slate-500">แห่ง</span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">รอตรวจสอบ / กำลังดำเนินการ</p>
+              <h3 class="text-2xl font-bold text-amber-600 mt-1"><span id="cert-stat-pending">0</span> <span class="text-sm font-normal text-slate-500">แห่ง</span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">เอกสารไม่ครบ</p>
+              <h3 class="text-2xl font-bold text-rose-600 mt-1"><span id="cert-stat-incomplete">0</span> <span class="text-sm font-normal text-slate-500">แห่ง</span></h3>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+              <h3 class="font-semibold text-slate-800 mb-4 text-sm">สัดส่วนแยกตามประเภทสถานที่</h3>
+              <div class="h-56"><canvas id="certDoughnutChart"></canvas></div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden lg:col-span-2">
+              <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <input type="text" id="cert-search" placeholder="ค้นหาเลขคำร้อง, ประเภทสถานที่..." class="px-3.5 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-emerald-500 w-60">
+                <select id="cert-status-filter" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 outline-none">
+                  <option value="">ทุกสถานะ</option>
+                  <option value="ผ่านมาตรฐาน">ผ่านมาตรฐาน</option>
+                  <option value="รอตรวจสอบ">รอตรวจสอบ</option>
+                  <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+                  <option value="เอกสารไม่ครบ">เอกสารไม่ครบ</option>
+                </select>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm whitespace-nowrap">
+                  <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <tr>
+                      <th class="py-3 px-4 font-semibold">เลขคำร้อง / ใบรับรอง</th>
+                      <th class="py-3 px-4 font-semibold">ผู้ยื่น / สถานที่</th>
+                      <th class="py-3 px-4 font-semibold">ประเภท</th>
+                      <th class="py-3 px-4 font-semibold">วันที่ยื่น/ออก</th>
+                      <th class="py-3 px-4 font-semibold">สถานะ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cert-registry-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 8: คัดกรองสารเคมี ================= -->
+        <section id="view-chemical" class="view-section hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800">แดชบอร์ดและทะเบียนผู้คัดกรองสารเคมี</h2>
+              <p class="text-xs text-slate-500">กลุ่มเกษตรกรและเจ้าหน้าที่กลุ่มเสี่ยง ตำบลโพนสวรรค์ (เชื่อม Google Sheets แท็บ Chemicals)</p>
+            </div>
+            <button type="button" id="btn-open-chemical-add" class="bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium px-4 py-2 rounded-xl shadow flex items-center gap-2 transition">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> บันทึกผลคัดกรองสารเคมี
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">ผู้รับการคัดกรองทั้งหมด</p>
+              <h3 class="text-2xl font-bold text-slate-800 mt-1"><span id="chem-stat-total">0</span> <span class="text-sm font-normal text-slate-500">คน</span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">ปกติ / ปลอดภัย</p>
+              <h3 class="text-2xl font-bold text-emerald-600 mt-1"><span id="chem-stat-normal">0</span> <span class="text-sm font-normal text-slate-500">คน</span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">มีความเสี่ยง</p>
+              <h3 class="text-2xl font-bold text-amber-600 mt-1"><span id="chem-stat-risk">0</span> <span class="text-sm font-normal text-slate-500">คน</span></h3>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200">
+              <p class="text-sm text-slate-500">ไม่ปลอดภัย</p>
+              <h3 class="text-2xl font-bold text-rose-600 mt-1"><span id="chem-stat-unsafe">0</span> <span class="text-sm font-normal text-slate-500">คน</span></h3>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="chemical-search" placeholder="ค้นหาชื่อ, กลุ่มเป้าหมาย..." class="px-3.5 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-purple-500 w-60">
+                <select id="chemical-risk-filter" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 outline-none">
+                  <option value="">ทุกระดับความเสี่ยง</option>
+                  <option value="ปกติ">ปกติ</option>
+                  <option value="ปลอดภัย">ปลอดภัย</option>
+                  <option value="มีความเสี่ยง">มีความเสี่ยง</option>
+                  <option value="ไม่ปลอดภัย">ไม่ปลอดภัย</option>
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm whitespace-nowrap">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">รหัส</th>
+                    <th class="py-3 px-4 font-semibold">วันที่ตรวจ</th>
+                    <th class="py-3 px-4 font-semibold">ชื่อ - นามสกุล</th>
+                    <th class="py-3 px-4 font-semibold">กลุ่มเป้าหมาย</th>
+                    <th class="py-3 px-4 font-semibold">ระดับความเสี่ยง</th>
+                    <th class="py-3 px-4 font-semibold">ผลการตรวจ / หมายเหตุ</th>
+                    <th class="py-3 px-4 font-semibold text-center">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="chemical-registry-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 9: ตรวจวัดคลอรีนอิสระในน้ำประปา (3 แนวท่อ + อ.31 + พิมพ์ A4) ================= -->
+        <section id="view-chlorine" class="view-section hidden">
+          <div class="max-w-5xl mx-auto space-y-5">
+            <!-- Header & Sub-tabs -->
+            <div class="no-print bg-gradient-to-r from-teal-700 via-teal-600 to-sky-600 text-white rounded-2xl shadow-md overflow-hidden">
+              <div class="px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                    <i data-lucide="flask-conical" class="w-6 h-6 text-white"></i>
+                  </div>
+                  <div>
+                    <h2 class="text-base sm:text-lg font-bold leading-snug">แบบบันทึกการตรวจวัดคลอรีนอิสระคงเหลือในน้ำประปา รายเดือน</h2>
+                    <p class="text-xs sm:text-sm text-teal-50/95">โรงพยาบาลโพนสวรรค์ อำเภอโพนสวรรค์ จังหวัดนครพนม</p>
+                  </div>
+                </div>
+                <div id="sync-status-badge" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/25 shrink-0">
+                  <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-300"></span>
+                  <span id="sync-status-text">เชื่อมต่อ Google Sheets แล้ว</span>
+                </div>
+              </div>
+              <div class="px-4 sm:px-5">
+                <nav class="flex gap-2" role="tablist">
+                  <button id="nav-btn-entry" type="button" role="tab" aria-selected="true" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 text-sm sm:text-base font-bold rounded-t-xl transition-all bg-[#eef6f8] text-teal-800 shadow-sm">
+                    <i data-lucide="edit-3" class="w-4 h-4"></i> <span>บันทึกผลประจำวัน</span>
+                  </button>
+                  <button id="nav-btn-report" type="button" role="tab" aria-selected="false" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 text-sm sm:text-base font-bold rounded-t-xl transition-all bg-teal-800/40 text-teal-50 hover:bg-teal-800/60">
+                    <i data-lucide="printer" class="w-4 h-4"></i> <span>รายงานรายเดือน / พิมพ์ A4</span>
+                  </button>
+                </nav>
+              </div>
+            </div>
+
+            <!-- SUB-TAB 1: DAILY ENTRY -->
+            <div id="tab-entry" class="no-print space-y-5 animate-fade-in">
+              <!-- DOH Standards -->
+              <div class="bg-white rounded-2xl border border-teal-100 shadow-sm overflow-hidden">
+                <div class="bg-gradient-to-r from-teal-50 to-sky-50 px-4 py-2.5 border-b border-teal-100 flex items-center gap-2">
+                  <i data-lucide="shield-check" class="w-5 h-5 text-teal-600 shrink-0"></i>
+                  <h3 class="text-sm sm:text-base font-bold text-teal-900">เกณฑ์มาตรฐานอ้างอิง (กรมอนามัย กระทรวงสาธารณสุข) — ครบ 3 ช่วงแนวท่อ</h3>
+                </div>
+                <div class="p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                  <div class="flex items-start gap-2.5 bg-teal-50/80 border border-teal-200/80 rounded-xl p-3">
+                    <span class="mt-1 w-3 h-3 rounded-full bg-teal-600 shrink-0 ring-4 ring-teal-100"></span>
+                    <div>
+                      <p class="font-bold text-teal-950">1. ต้นท่อ</p>
+                      <p class="text-xs text-slate-600">จุดจ่ายน้ำหลัก / ถังพักน้ำสำรอง</p>
+                      <p class="text-teal-700 font-extrabold text-base mt-0.5">0.5 – 1.0 mg/L (ppm)</p>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-2.5 bg-cyan-50/80 border border-cyan-200/80 rounded-xl p-3">
+                    <span class="mt-1 w-3 h-3 rounded-full bg-cyan-600 shrink-0 ring-4 ring-cyan-100"></span>
+                    <div>
+                      <p class="font-bold text-cyan-950">2. กลางท่อ</p>
+                      <p class="text-xs text-slate-600">OPD, ER, โรงครัว, จ่ายกลาง, PCU</p>
+                      <p class="text-cyan-700 font-extrabold text-base mt-0.5">0.2 – 0.5 mg/L (ppm)</p>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-2.5 bg-sky-50/80 border border-sky-200/80 rounded-xl p-3">
+                    <span class="mt-1 w-3 h-3 rounded-full bg-sky-600 shrink-0 ring-4 ring-sky-100"></span>
+                    <div>
+                      <p class="font-bold text-sky-950">3. ปลายท่อ</p>
+                      <p class="text-xs text-slate-600">IPD, อาคาร 4 ชั้น, บ้านพักเจ้าหน้าที่</p>
+                      <p class="text-sky-700 font-extrabold text-base mt-0.5">0.2 – 0.5 mg/L (ppm)</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Daily Entry Form -->
+              <form id="chlorine-form" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
+                <div id="edit-mode-banner" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 flex items-center justify-between gap-2 text-sm text-amber-900">
+                  <span class="font-bold">กำลังแก้ไขรายการตรวจวัดคลอรีน</span>
+                  <button type="button" id="btn-cancel-chlorine-edit" class="px-3 py-1 rounded-lg bg-white border border-amber-300 text-xs font-bold hover:bg-amber-100">ยกเลิกการแก้ไข</button>
+                </div>
+
+                <!-- 1. Pipe Zone -->
+                <div class="space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label class="block text-sm font-bold text-slate-700">1. เลือกช่วงแนวท่อที่ตรวจวัด <span class="text-rose-500">*</span></label>
+                    <span id="auto-zone-note" class="hidden text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">สลับช่วงแนวท่ออัตโนมัติตามชื่อจุดตรวจแล้ว</span>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <label id="zone-card-source" data-zone="source" class="pipe-zone-card relative flex flex-col justify-between p-3.5 rounded-xl border-2 border-slate-200 bg-white cursor-pointer transition-all">
+                      <input type="radio" name="pipe-zone" value="source" class="sr-only">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 font-extrabold text-xs flex items-center justify-center">1</span>
+                          <div><span class="block text-sm font-extrabold text-slate-800">ต้นท่อ</span><span class="block text-[11px] text-slate-500">ถังพักน้ำหลัก / โรงสูบ</span></div>
+                        </div>
+                        <span class="zone-check-dot w-4 h-4 rounded-full border-2 border-slate-300 shrink-0 mt-0.5 flex items-center justify-center"></span>
+                      </div>
+                      <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs"><span class="text-slate-500">เกณฑ์</span><span class="font-extrabold text-teal-700">0.5 – 1.0 mg/L</span></div>
+                    </label>
+
+                    <label id="zone-card-mid" data-zone="mid" class="pipe-zone-card relative flex flex-col justify-between p-3.5 rounded-xl border-2 border-cyan-500 bg-cyan-50/80 cursor-pointer transition-all">
+                      <input type="radio" name="pipe-zone" value="mid" class="sr-only" checked>
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="w-7 h-7 rounded-lg bg-cyan-100 text-cyan-700 font-extrabold text-xs flex items-center justify-center">2</span>
+                          <div><span class="block text-sm font-extrabold text-slate-800">กลางท่อ</span><span class="block text-[11px] text-slate-500">OPD, ER, โรงครัว, PCU</span></div>
+                        </div>
+                        <span class="zone-check-dot w-4 h-4 rounded-full border-2 border-cyan-600 bg-cyan-600 shrink-0 mt-0.5 flex items-center justify-center"></span>
+                      </div>
+                      <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs"><span class="text-slate-500">เกณฑ์</span><span class="font-extrabold text-cyan-700">0.2 – 0.5 mg/L</span></div>
+                    </label>
+
+                    <label id="zone-card-end" data-zone="end" class="pipe-zone-card relative flex flex-col justify-between p-3.5 rounded-xl border-2 border-slate-200 bg-white cursor-pointer transition-all">
+                      <input type="radio" name="pipe-zone" value="end" class="sr-only">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 font-extrabold text-xs flex items-center justify-center">3</span>
+                          <div><span class="block text-sm font-extrabold text-slate-800">ปลายท่อ</span><span class="block text-[11px] text-slate-500">IPD, อาคาร 4 ชั้น, บ้านพัก</span></div>
+                        </div>
+                        <span class="zone-check-dot w-4 h-4 rounded-full border-2 border-slate-300 shrink-0 mt-0.5 flex items-center justify-center"></span>
+                      </div>
+                      <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs"><span class="text-slate-500">เกณฑ์</span><span class="font-extrabold text-sky-700">0.2 – 0.5 mg/L</span></div>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- 2. Point Input & Quick Chips -->
+                <div class="space-y-3">
+                  <label for="point-input" class="block text-sm font-bold text-slate-700">2. จุดตรวจ <span class="text-rose-500">*</span></label>
+                  <div class="relative">
+                    <input type="text" id="point-input" list="point-suggestions" required autocomplete="off" placeholder="พิมพ์ชื่อจุดตรวจอิสระ เช่น ถังพักน้ำหลัก, อาคาร OPD, PCU, บ้านพักเจ้าหน้าที่..." class="w-full rounded-xl border border-slate-300 bg-white pl-4 pr-10 py-3 text-sm text-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none">
+                    <button type="button" id="clear-point-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+                  </div>
+                  <datalist id="point-suggestions">
+                    <option value="ถังพักน้ำหลัก"></option>
+                    <option value="โรงสูบน้ำประปา"></option>
+                    <option value="อาคาร OPD"></option>
+                    <option value="ห้องฉุกเฉิน ER"></option>
+                    <option value="PCU"></option>
+                    <option value="โรงครัว/โภชนาการ"></option>
+                    <option value="งานจ่ายกลาง CSSD"></option>
+                    <option value="อาคาร IPD/หอผู้ป่วยใน"></option>
+                    <option value="อาคารผู้ป่วยนอก 4 ชั้น"></option>
+                    <option value="บ้านพักเจ้าหน้าที่"></option>
+                  </datalist>
+                  <div id="quick-point-chips" class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-wrap gap-1.5 text-xs">
+                    <button type="button" data-point="ถังพักน้ำหลัก" data-zone="source" class="quick-point-btn px-3 py-1 rounded-full font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100">ต้นท่อ: ถังพักน้ำหลัก</button>
+                    <button type="button" data-point="โรงสูบน้ำประปา" data-zone="source" class="quick-point-btn px-3 py-1 rounded-full font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100">ต้นท่อ: โรงสูบน้ำประปา</button>
+                    <button type="button" data-point="อาคาร OPD" data-zone="mid" class="quick-point-btn px-3 py-1 rounded-full font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200 hover:bg-cyan-100">กลางท่อ: อาคาร OPD</button>
+                    <button type="button" data-point="ห้องฉุกเฉิน ER" data-zone="mid" class="quick-point-btn px-3 py-1 rounded-full font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200 hover:bg-cyan-100">กลางท่อ: ห้องฉุกเฉิน ER</button>
+                    <button type="button" data-point="PCU" data-zone="mid" class="quick-point-btn px-3 py-1 rounded-full font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200 hover:bg-cyan-100">กลางท่อ: PCU</button>
+                    <button type="button" data-point="โรงครัว/โภชนาการ" data-zone="mid" class="quick-point-btn px-3 py-1 rounded-full font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200 hover:bg-cyan-100">กลางท่อ: โรงครัว</button>
+                    <button type="button" data-point="อาคาร IPD/หอผู้ป่วยใน" data-zone="end" class="quick-point-btn px-3 py-1 rounded-full font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100">ปลายท่อ: อาคาร IPD</button>
+                    <button type="button" data-point="บ้านพักเจ้าหน้าที่" data-zone="end" class="quick-point-btn px-3 py-1 rounded-full font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100">ปลายท่อ: บ้านพักเจ้าหน้าที่</button>
+                  </div>
+                </div>
+
+                <!-- 3. Date & Time -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-1">
+                    <label for="record-date" class="block text-sm font-bold text-slate-700">3. วันที่ตรวจ <span class="text-rose-500">*</span></label>
+                    <input type="date" id="record-date" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200">
+                    <p id="thai-date-preview" class="text-xs text-teal-700 font-semibold"></p>
+                  </div>
+                  <div class="space-y-1">
+                    <label for="record-time" class="block text-sm font-bold text-slate-700">เวลาที่ตรวจ <span class="text-rose-500">*</span></label>
+                    <div class="flex gap-2">
+                      <input type="time" id="record-time" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200">
+                      <button type="button" id="btn-set-now-time" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap border border-slate-200">ตอนนี้</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 4. OTO / อ.31 8-Level Swatches + Scale + Value -->
+                <div class="space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label for="chlorine-value" class="block text-sm font-bold text-slate-700">4. ค่าคลอรีนอิสระคงเหลือ (mg/L) <span class="text-rose-500">*</span></label>
+                    <span id="active-standard-hint" class="text-xs font-bold text-cyan-800 bg-cyan-50 border border-cyan-200 px-2.5 py-0.5 rounded-full">เกณฑ์กลางท่อ: 0.2 – 0.5 mg/L</span>
+                  </div>
+
+                  <div class="bg-slate-50 rounded-2xl border border-slate-200 p-3.5 space-y-3">
+                    <p class="text-xs font-bold text-slate-700">แตะเทียบสีชุดทดสอบ อ.31 / OTO (8 ระดับ):</p>
+                    <div class="grid grid-cols-4 sm:grid-cols-8 gap-2" id="quick-color-swatches">
+                      <button type="button" data-val="0.0" class="color-swatch-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-white hover:border-teal-400 transition"><span class="w-8 h-8 rounded-full border border-slate-300 mb-1" style="background-color:#f8fafc;"></span><span class="text-xs font-extrabold">0.0</span><span class="text-[10px] text-slate-500">ใสไม่มีสี</span></button>
+                      <button type="button" data-val="0.1" class="color-swatch-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-white hover:border-teal-400 transition"><span class="w-8 h-8 rounded-full border border-amber-200 mb-1" style="background-color:#fefce8;"></span><span class="text-xs font-extrabold">0.1</span><span class="text-[10px] text-slate-500">เหลืองอ่อนมาก</span></button>
+                      <button type="button" data-val="0.2" class="color-swatch-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-white hover:border-teal-400 transition"><span class="w-8 h-8 rounded-full border border-yellow-200 mb-1" style="background-color:#fef9c3;"></span><span class="text-xs font-extrabold">0.2</span><span class="text-[10px] text-slate-500">เหลืองอ่อน</span></button>
+                      <button type="button" data-val="0.3" class="color-swatch-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-white hover:border-teal-400 transition"><span class="w-8 h-8 rounded-full border border-yellow-300 mb-1" style="background-color:#fef08a;"></span><span class="text-xs font-extrabold">0.3</span><span class="text-[10px] text-slate-500">เหลืองอ่อนกลาง</span></button>
+                      <button type="button" data-val="0.5" class="color-swatch-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-white hover:border-teal-400 transition"><span class="w-8 h-8 rounded-full border border-yellow-400 mb-1" style="background-color:#fde047;"></span><span class="text-xs font-extrabold">0.5</span><span class="text-[10px] text-slate-500">เหลือง</span></button>
+                      <button type="button" data-val="0.7" class="color-swatch-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-white hover:border-teal-400 transition"><span class="w-8 h-8 rounded-full border border-yellow-500 mb-1" style="background-color:#facc15;"></span><span class="text-xs font-extrabold">0.7</span><span class="text-[10px] text-slate-500">เหลืองเข้ม</span></button>
+                      <button type="button" data-val="1.0" class="color-swatch-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-white hover:border-teal-400 transition"><span class="w-8 h-8 rounded-full border border-amber-500 mb-1" style="background-color:#eab308;"></span><span class="text-xs font-extrabold">1.0</span><span class="text-[10px] text-slate-500">เหลืองจัด</span></button>
+                      <button type="button" data-val="1.5" class="color-swatch-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-white hover:border-teal-400 transition"><span class="w-8 h-8 rounded-full border border-amber-600 mb-1" style="background-color:#f59e0b;"></span><span class="text-xs font-extrabold">1.5</span><span class="text-[10px] text-slate-500">เหลืองอมส้ม</span></button>
+                    </div>
+
+                    <div class="pt-1 space-y-1">
+                      <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+                        <span>สเกลแถบสีต่อเนื่อง (0.0 – 1.5 mg/L)</span>
+                        <span id="scale-pass-zone-label" class="text-emerald-700">ช่วงผ่านเกณฑ์: 0.2 – 0.5 mg/L</span>
+                      </div>
+                      <div class="relative pt-6 pb-1">
+                        <div id="scale-marker" class="hidden absolute top-0 -translate-x-1/2 flex flex-col items-center transition-all duration-300 z-10" style="left:0%;">
+                          <span id="scale-marker-pill" class="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold">0.00</span>
+                          <span class="w-0 h-0 border-l-[5px] border-r-[5px] border-t-[6px] border-l-transparent border-r-transparent border-t-slate-900"></span>
+                        </div>
+                        <div class="chlorine-scale-bar h-5 w-full rounded-full border border-slate-300 relative overflow-hidden">
+                          <div id="scale-pass-band" class="absolute top-0 bottom-0 border-x-2 border-emerald-600 bg-emerald-500/15 transition-all duration-300" style="left:13.33%;width:20%;"></div>
+                        </div>
+                        <div class="relative h-4 mt-1 text-[10px] font-bold text-slate-600">
+                          <span class="absolute left-0">0.0</span>
+                          <span class="absolute -translate-x-1/2" style="left:13.33%;">0.2</span>
+                          <span class="absolute -translate-x-1/2" style="left:33.33%;">0.5</span>
+                          <span class="absolute -translate-x-1/2" style="left:66.66%;">1.0</span>
+                          <span class="absolute right-0">1.5+</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="relative">
+                      <input type="number" id="chlorine-value" min="0" max="5" step="0.05" inputmode="decimal" placeholder="กรอกค่าคลอรีน เช่น 0.30" required class="w-full rounded-xl border border-slate-300 bg-white pl-4 pr-16 py-3 text-lg font-extrabold text-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none">
+                      <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">mg/L</span>
+                    </div>
+                    <div id="eval-badge-box" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 flex items-center gap-3">
+                      <div id="eval-icon" class="w-9 h-9 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center shrink-0 font-bold">?</div>
+                      <div>
+                        <p class="text-[11px] font-semibold text-slate-500">ผลการประเมินอัตโนมัติ</p>
+                        <p id="eval-text" class="text-sm font-bold text-slate-600">รอระบุค่าคลอรีน</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Corrective Guidance Alert -->
+                <div id="fail-guidance-alert" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-rose-900">
+                  <p id="fail-guidance-title" class="text-sm font-bold text-rose-800"></p>
+                  <p id="fail-guidance-detail" class="text-xs text-rose-700 mt-1"></p>
+                </div>
+
+                <!-- 5. Evidence Photo -->
+                <div class="space-y-2">
+                  <label class="block text-sm font-bold text-slate-700">5. แนบภาพถ่ายหลักฐานหลอดทดสอบ <span class="text-xs font-normal text-slate-400">(ไม่บังคับ — ย่อขนาดอัตโนมัติ)</span></label>
+                  <input type="file" id="camera-file-input" accept="image/*" capture="environment" class="hidden">
+                  <input type="file" id="gallery-file-input" accept="image/*" class="hidden">
+                  <div id="photo-upload-bar" class="flex flex-wrap items-center gap-2.5 p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50">
+                    <button type="button" id="btn-camera-photo" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition"><i data-lucide="camera" class="w-4 h-4"></i> ถ่ายภาพ</button>
+                    <button type="button" id="btn-gallery-photo" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-300 transition"><i data-lucide="image" class="w-4 h-4"></i> เลือกรูปจากเครื่อง</button>
+                  </div>
+                  <div id="photo-preview-bar" class="hidden flex items-center justify-between gap-3 p-2.5 rounded-xl border border-teal-200 bg-teal-50/60">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <img id="preview-img" src="" alt="ภาพหลักฐานคลอรีน" class="w-14 h-14 rounded-lg object-cover border border-slate-300 bg-white cursor-pointer shrink-0">
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-teal-900">แนบภาพหลักฐานแล้ว</p>
+                        <p id="preview-file-meta" class="text-xs text-slate-500 truncate"></p>
+                      </div>
+                    </div>
+                    <div class="flex gap-1.5">
+                      <button type="button" id="btn-view-current-photo" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold">ดูภาพ</button>
+                      <button type="button" id="btn-remove-photo" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">ลบรูป</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 6. Remarks & 7. Inspector -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="record-remarks" class="block text-sm font-bold text-slate-700 mb-1">6. การแก้ไขกรณีไม่ผ่านเกณฑ์ / หมายเหตุ</label>
+                    <textarea id="record-remarks" rows="2" placeholder="ระบุรายละเอียดการแก้ไข..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200"></textarea>
+                  </div>
+                  <div>
+                    <label for="inspector-name" class="block text-sm font-bold text-slate-700 mb-1">7. ผู้ตรวจวัด (ชื่อ-สกุล) <span class="text-rose-500">*</span></label>
+                    <input type="text" id="inspector-name" required placeholder="เช่น นายพงศธร พิมโกทา" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200">
+                  </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                  <button type="submit" id="chlorine-submit-btn" class="flex-1 bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-700 hover:to-sky-700 disabled:opacity-60 text-white font-bold py-3 px-6 rounded-xl shadow flex items-center justify-center gap-2 transition">
+                    <i data-lucide="save" class="w-4 h-4"></i> <span id="chlorine-submit-text">บันทึกข้อมูลลง Google Sheets</span>
+                  </button>
+                  <button type="button" id="btn-reset-chlorine" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm border border-slate-200">ล้างค่าฟอร์ม</button>
+                </div>
+              </form>
+
+              <!-- Recent Chlorine Records -->
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                  <h3 class="text-sm font-bold text-slate-800">รายการบันทึกล่าสุด (จาก Google Sheets จริง)</h3>
+                  <span id="recent-count-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">0 รายการ</span>
+                </div>
+                <div id="recent-records-list" class="divide-y divide-slate-100"></div>
+              </div>
+            </div>
+
+            <!-- SUB-TAB 2: MONTHLY 31-DAY REPORT & A4 PORTRAIT PRINT -->
+            <div id="tab-report" class="hidden space-y-5 animate-fade-in">
+              <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+                  <div class="lg:col-span-3 space-y-1">
+                    <label for="report-zone-select" class="block text-xs font-bold text-slate-600">ตำแหน่งในแนวท่อ</label>
+                    <select id="report-zone-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none">
+                      <option value="all">ทั้งหมด (ทุกช่วงแนวท่อ)</option>
+                      <option value="source">ต้นท่อ (0.5–1.0 mg/L)</option>
+                      <option value="mid">กลางท่อ (0.2–0.5 mg/L)</option>
+                      <option value="end">ปลายท่อ (0.2–0.5 mg/L)</option>
+                    </select>
+                  </div>
+                  <div class="lg:col-span-4 space-y-1">
+                    <label for="report-point-select" class="block text-xs font-bold text-slate-600">จุดตรวจ</label>
+                    <select id="report-point-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none"></select>
+                  </div>
+                  <div class="lg:col-span-3 space-y-1">
+                    <label for="report-month-select" class="block text-xs font-bold text-slate-600">ประจำเดือน</label>
+                    <select id="report-month-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none"></select>
+                  </div>
+                  <div class="lg:col-span-2 space-y-1">
+                    <label for="report-year-select" class="block text-xs font-bold text-slate-600">ปี พ.ศ.</label>
+                    <select id="report-year-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none"></select>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+                  <p class="text-xs text-slate-500">* จัดหน้าพอดีกระดาษ <strong>A4 แนวตั้ง 1 แผ่น</strong> (ซ่อนแถบเมนูอัตโนมัติเวลาพิมพ์)</p>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" id="btn-chlorine-csv" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition"><i data-lucide="download" class="w-4 h-4"></i> ส่งออก CSV</button>
+                    <button type="button" id="btn-chlorine-print" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition"><i data-lucide="printer" class="w-4 h-4"></i> พิมพ์รายงาน A4</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Printable Official A4 Sheet -->
+              <div id="print-area" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-7 mx-auto overflow-x-auto">
+                <div class="min-w-[700px] sm:min-w-0">
+                  <div class="text-center mb-1.5">
+                    <h2 class="print-header-title text-lg font-bold text-slate-900">แบบบันทึกการตรวจวัดคลอรีนอิสระคงเหลือในน้ำประปา รายเดือน</h2>
+                    <p class="print-meta text-sm text-slate-700 font-semibold">หน่วยงาน: โรงพยาบาลโพนสวรรค์ อำเภอโพนสวรรค์ จังหวัดนครพนม</p>
+                  </div>
+                  <div class="print-meta grid grid-cols-1 sm:grid-cols-12 gap-2 text-sm text-slate-800 border-b border-slate-300 pb-1.5 mb-1.5">
+                    <div class="sm:col-span-5"><span class="font-bold">จุดตรวจ:</span> <span id="sheet-point-name" class="font-semibold text-teal-900 ml-1">-</span></div>
+                    <div class="sm:col-span-4"><span class="font-bold">ตำแหน่งแนวท่อ:</span> <span id="sheet-zone-name" class="font-semibold text-cyan-900 ml-1">-</span></div>
+                    <div class="sm:col-span-3 sm:text-right"><span class="font-bold">เดือน:</span> <span id="sheet-month-name" class="font-semibold ml-1">-</span> <span class="font-bold ml-1">พ.ศ.</span> <span id="sheet-year-be" class="font-semibold">-</span></div>
+                  </div>
+                  <div class="print-standard-box rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 mb-2 text-xs text-slate-800">
+                    <span class="font-bold">เกณฑ์มาตรฐาน (กรมอนามัย):</span> • <strong>ต้นท่อ:</strong> 0.5–1.0 mg/L • <strong>กลางท่อ/ปลายท่อ:</strong> 0.2–0.5 mg/L
+                  </div>
+                  <table class="report-table w-full border-collapse border border-slate-400 text-xs sm:text-sm">
+                    <thead>
+                      <tr class="bg-slate-100 text-slate-900">
+                        <th class="border border-slate-400 py-1.5 px-1 w-[6%] text-center">วันที่</th>
+                        <th class="border border-slate-400 py-1.5 px-1 w-[10%] text-center">เวลา</th>
+                        <th class="border border-slate-400 py-1.5 px-1 w-[14%] text-center">ค่าคลอรีน (mg/L)</th>
+                        <th class="border border-slate-400 py-1.5 px-1 w-[19%] text-center">ผลการประเมิน</th>
+                        <th class="border border-slate-400 py-1.5 px-1.5 w-[28%] text-center">การแก้ไข / หมายเหตุ</th>
+                        <th class="border border-slate-400 py-1.5 px-1 w-[17%] text-center">ผู้ตรวจวัด</th>
+                        <th class="no-print border border-slate-400 py-1.5 px-1 w-[6%] text-center">ภาพ</th>
+                      </tr>
+                    </thead>
+                    <tbody id="report-table-body"></tbody>
+                  </table>
+                  <div class="print-summary-box mt-2.5 pt-2 border-t border-slate-200 text-xs sm:text-sm space-y-1">
+                    <div class="font-bold">สรุปผลการเฝ้าระวังประจำเดือน</div>
+                    <div class="flex flex-wrap gap-x-5">
+                      <span>• ตรวจวัดทั้งหมด: <strong id="sum-total-days">0</strong> วัน</span>
+                      <span>• ผ่านเกณฑ์: <strong id="sum-pass-days" class="text-emerald-700">0</strong> วัน (<strong id="sum-pass-pct">0.0</strong>%)</span>
+                      <span>• ไม่ผ่านเกณฑ์: <strong id="sum-fail-days" class="text-rose-700">0</strong> วัน</span>
+                    </div>
+                  </div>
+                  <div class="print-signature-grid mt-4 grid grid-cols-2 gap-6 text-xs sm:text-sm text-center">
+                    <div class="space-y-1">
+                      <p class="font-bold">ผู้สรุปข้อมูล / ผู้รับผิดชอบงาน</p>
+                      <p class="pt-2.5">ลงชื่อ ........................................................................</p>
+                      <p>( <input type="text" id="sig-left-name" placeholder=".................................................." class="print-inline-input w-44 text-center border-b border-dotted border-slate-400 bg-transparent outline-none"> )</p>
+                      <p>ตำแหน่ง <input type="text" id="sig-left-pos" placeholder=".........................................." class="print-inline-input w-40 text-center border-b border-dotted border-slate-400 bg-transparent outline-none"></p>
+                      <p>วันที่ ......... / .......................... / .............</p>
+                    </div>
+                    <div class="space-y-1">
+                      <p class="font-bold">ผู้ตรวจสอบ / หัวหน้ากลุ่มงาน</p>
+                      <p class="pt-2.5">ลงชื่อ ........................................................................</p>
+                      <p>( <input type="text" id="sig-right-name" placeholder=".................................................." class="print-inline-input w-44 text-center border-b border-dotted border-slate-400 bg-transparent outline-none"> )</p>
+                      <p>ตำแหน่ง <input type="text" id="sig-right-pos" placeholder=".........................................." class="print-inline-input w-40 text-center border-b border-dotted border-slate-400 bg-transparent outline-none"></p>
+                      <p>วันที่ ......... / .......................... / .............</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 10: การตั้งค่าผู้ดูแลระบบ (ADMIN PANEL) ================= -->
+        <section id="view-settings" class="view-section hidden space-y-6">
+          <!-- Task Coverage Overview -->
+          <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="clipboard-list" class="w-5 h-5 text-emerald-600"></i> ภาพรวมผู้รับผิดชอบแยกตามงาน / เมนูในระบบ</h3>
+                <p class="text-xs text-slate-500 mt-0.5">คลิกที่การ์ดงานด้านล่างเพื่อกรองรายชื่อผู้ใช้งานที่ได้รับมอบหมายงานนั้นทันที</p>
+              </div>
+              <button type="button" id="btn-settings-clear-filter" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg">แสดงทุกงาน</button>
+            </div>
+            <div id="settings-task-overview" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+          </div>
+
+          <!-- Users & RBAC Matrix Table -->
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                  <i data-lucide="users" class="w-5 h-5 text-blue-600"></i> จัดการผู้ใช้งานและกำหนดสิทธิ์รายเมนู (RBAC Matrix)
+                  <span id="settings-user-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">0 คน</span>
+                </h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="settings-user-search" placeholder="ค้นหาชื่อ, username..." class="px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500 w-48">
+                <select id="settings-task-filter" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 outline-none">
+                  <option value="">กรองตามงานทั้งหมด</option>
+                </select>
+                <button type="button" id="btn-open-admin-add-user" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="user-plus" class="w-4 h-4"></i> เพิ่มผู้ใช้งานใหม่
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 whitespace-nowrap">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">ผู้ใช้งาน / ตำแหน่ง</th>
+                    <th class="py-3 px-4 font-semibold">สถานะ</th>
+                    <th class="py-3 px-4 font-semibold">งาน / เมนูที่ได้รับมอบหมาย & คำขอใหม่</th>
+                    <th class="py-3 px-4 font-semibold text-center">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="settings-users-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Data Sources Sync Status -->
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="database" class="w-5 h-5 text-emerald-600"></i> สถานะการเชื่อมต่อแหล่งข้อมูลจริง (5 ระบบย่อย + ฐานข้อมูลคลอรีน)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">เชื่อมต่อระดับ Server-side ผ่าน Google Apps Script โดยไม่ฝัง Iframe</p>
+              </div>
+              <button type="button" id="btn-admin-sync-all" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> ซิงค์ข้อมูลทุกแหล่งและอัปเดต Dashboard
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm whitespace-nowrap">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">ระบบ</th>
+                    <th class="py-3 px-4 font-semibold">Google Sheet ID</th>
+                    <th class="py-3 px-4 font-semibold">แท็บที่ดึง</th>
+                    <th class="py-3 px-4 font-semibold">สถานะ</th>
+                    <th class="py-3 px-4 font-semibold">อัปเดตล่าสุด</th>
+                  </tr>
+                </thead>
+                <tbody id="settings-datasources-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Security Audit Logs -->
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200">
+              <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="shield-alert" class="w-5 h-5 text-indigo-600"></i> บันทึกเหตุการณ์ความปลอดภัยล่าสุด (Audit Logs)</h3>
+            </div>
+            <div class="overflow-x-auto max-h-72 overflow-y-auto">
+              <table class="w-full text-left text-xs whitespace-nowrap">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 sticky top-0">
+                  <tr>
+                    <th class="py-2.5 px-4 font-semibold">วันเวลา</th>
+                    <th class="py-2.5 px-4 font-semibold">ผู้ใช้</th>
+                    <th class="py-2.5 px-4 font-semibold">เหตุการณ์</th>
+                    <th class="py-2.5 px-4 font-semibold">ระบบ</th>
+                    <th class="py-2.5 px-4 font-semibold">รายละเอียด</th>
+                  </tr>
+                </thead>
+                <tbody id="settings-audit-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+  <datalist id="bldg-autocomplete">
+    <option value="อาคารผู้ป่วยนอก (OPD)"></option>
+    <option value="อาคารฉุกเฉิน (ER)"></option>
+    <option value="อาคารผู้ป่วยใน (IPD)"></option>
+    <option value="อาคารอำนวยการ"></option>
+    <option value="อาคารห้องไฟฟ้าและเครื่องกำเนิดไฟ"></option>
+  </datalist>
+
+  <!-- Modal: Fire Extinguisher Add/Edit -->
+  <div id="modal-fire" class="fixed inset-0 bg-slate-900/60 z-[100] hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 bg-rose-600 text-white flex justify-between items-center">
+        <h3 id="modal-fire-title" class="font-bold text-lg">ลงทะเบียนถังดับเพลิง</h3>
+        <button type="button" data-close-modal="modal-fire" class="p-1.5 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-fire" class="p-6 space-y-4">
+        <input type="hidden" id="fire-original-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">รหัสถัง *</label><input type="text" id="fire-input-id" placeholder="เช่น FE-901" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">ขนาด</label><select id="fire-input-size" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"><option value="10 ปอนด์">10 ปอนด์</option><option value="15 ปอนด์" selected>15 ปอนด์</option><option value="20 ปอนด์">20 ปอนด์</option><option value="5 ปอนด์">5 ปอนด์</option></select></div>
+          <div class="sm:col-span-2"><label class="block text-sm font-medium text-slate-700 mb-1">ประเภทถัง</label><select id="fire-input-type" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"><option value="ผงเคมีแห้ง">ผงเคมีแห้ง (Dry Chemical)</option><option value="CO2">CO2 (ก๊าซคาร์บอนไดออกไซด์)</option><option value="สารสะอาด (BF2000)">สารสะอาด (BF2000 / Halotron)</option><option value="โฟม (Foam)">โฟม (Foam)</option></select></div>
+          <div class="sm:col-span-2"><label class="block text-sm font-medium text-slate-700 mb-1">อาคาร / สถานที่ *</label><input type="text" id="fire-input-bldg" list="bldg-autocomplete" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div class="sm:col-span-2"><label class="block text-sm font-medium text-slate-700 mb-1">จุดติดตั้ง *</label><input type="text" id="fire-input-loc" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">วันที่ติดตั้ง</label><input type="date" id="fire-input-date" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"></div>
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">สถานะ</label><select id="fire-input-status" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"><option value="ปกติ">ปกติ (พร้อมใช้งาน)</option><option value="รอตรวจ">รอตรวจ</option><option value="ชำรุด">ชำรุด / รอซ่อม</option></select></div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" data-close-modal="modal-fire" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-medium">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Emergency Light Add/Edit -->
+  <div id="modal-emergency" class="fixed inset-0 bg-slate-900/60 z-[100] hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 bg-amber-600 text-white flex justify-between items-center">
+        <h3 id="modal-emergency-title" class="font-bold text-lg">ลงทะเบียนไฟฉุกเฉิน</h3>
+        <button type="button" data-close-modal="modal-emergency" class="p-1.5 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-emergency" class="p-6 space-y-4">
+        <input type="hidden" id="em-original-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">รหัสอุปกรณ์ *</label><input type="text" id="em-input-id" placeholder="เช่น EL-101" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">ประเภทไฟฉุกเฉิน</label><select id="em-input-type" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"><option value="โคมไฟฉุกเฉิน 2 หัว (LED)">โคมไฟฉุกเฉิน 2 หัว (LED)</option><option value="ป้ายทางออกฉุกเฉิน (EXIT)">ป้ายทางออกฉุกเฉิน (EXIT)</option><option value="โคมไฟสำรองแบบฝังฝ้า">โคมไฟสำรองแบบฝังฝ้า</option></select></div>
+          <div class="sm:col-span-2"><label class="block text-sm font-medium text-slate-700 mb-1">อาคาร *</label><input type="text" id="em-input-bldg" list="bldg-autocomplete" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div class="sm:col-span-2"><label class="block text-sm font-medium text-slate-700 mb-1">จุดติดตั้ง *</label><input type="text" id="em-input-loc" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">วันที่ติดตั้ง</label><input type="date" id="em-input-date" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"></div>
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">สถานะ</label><select id="em-input-status" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"><option value="ปกติ">ปกติ (สำรองไฟได้)</option><option value="ชำรุด">ชำรุด / แบตเสื่อม</option></select></div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" data-close-modal="modal-emergency" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-medium">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-semibold">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Restroom Add/Edit -->
+  <div id="modal-restroom" class="fixed inset-0 bg-slate-900/60 z-[100] hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 bg-blue-600 text-white flex justify-between items-center">
+        <h3 id="modal-restroom-title" class="font-bold text-lg">ลงทะเบียนจุดตรวจห้องน้ำ</h3>
+        <button type="button" data-close-modal="modal-restroom" class="p-1.5 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-restroom" class="p-6 space-y-4">
+        <input type="hidden" id="rr-original-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">รหัสห้องน้ำ *</label><input type="text" id="rr-input-id" placeholder="เช่น WC-OPD-01" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">ประเภท</label><select id="rr-input-type" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"><option value="ห้องน้ำชาย">ห้องน้ำชาย</option><option value="ห้องน้ำหญิง">ห้องน้ำหญิง</option><option value="ห้องน้ำคนพิการ">ห้องน้ำคนพิการ</option><option value="ห้องน้ำรวม">ห้องน้ำรวม</option></select></div>
+          <div class="sm:col-span-2"><label class="block text-sm font-medium text-slate-700 mb-1">อาคาร / โซน *</label><input type="text" id="rr-input-bldg" list="bldg-autocomplete" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div class="sm:col-span-2"><label class="block text-sm font-medium text-slate-700 mb-1">จุดติดตั้ง *</label><input type="text" id="rr-input-loc" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">ผู้รับผิดชอบ *</label><input type="text" id="rr-input-maid" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">สถานะ</label><select id="rr-input-status" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"><option value="สะอาด">สะอาด (พร้อมใช้)</option><option value="รอตรวจเช็ค">รอตรวจเช็ค</option><option value="พบปัญหา">พบปัญหา / รอแก้ไข</option></select></div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" data-close-modal="modal-restroom" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-medium">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Chemical Screening Add/Edit -->
+  <div id="modal-chemical" class="fixed inset-0 bg-slate-900/60 z-[100] hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 bg-purple-600 text-white flex justify-between items-center">
+        <h3 id="modal-chemical-title" class="font-bold text-lg">บันทึกผลคัดกรองสารเคมี</h3>
+        <button type="button" data-close-modal="modal-chemical" class="p-1.5 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-chemical" class="p-6 space-y-4">
+        <input type="hidden" id="chem-original-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">วันที่ตรวจ *</label><input type="date" id="chem-input-date" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">กลุ่มเป้าหมาย</label><select id="chem-input-group" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"><option value="เกษตรกร">เกษตรกร</option><option value="เจ้าหน้าที่กลุ่มเสี่ยง">เจ้าหน้าที่กลุ่มเสี่ยง</option><option value="ประชาชนทั่วไป">ประชาชนทั่วไป</option></select></div>
+          <div class="sm:col-span-2"><label class="block text-sm font-medium text-slate-700 mb-1">ชื่อ - นามสกุล *</label><input type="text" id="chem-input-name" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">ระดับความเสี่ยง</label><select id="chem-input-risk" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"><option value="ปกติ">ปกติ</option><option value="ปลอดภัย">ปลอดภัย</option><option value="มีความเสี่ยง">มีความเสี่ยง</option><option value="ไม่ปลอดภัย">ไม่ปลอดภัย</option></select></div>
+          <div><label class="block text-sm font-medium text-slate-700 mb-1">ผลการตรวจ / หมายเหตุ</label><input type="text" id="chem-input-result" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"></div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" data-close-modal="modal-chemical" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-medium">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-semibold">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit User Permissions (Admin) -->
+  <div id="modal-user-permissions" class="fixed inset-0 bg-slate-900/60 z-[120] hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex justify-between items-center">
+        <h3 class="font-bold text-lg">กำหนดงานและสิทธิ์ผู้ใช้งาน (RBAC)</h3>
+        <button type="button" data-close-modal="modal-user-permissions" class="p-1.5 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-user-permissions" class="p-6 space-y-4 overflow-y-auto flex-1">
+        <input type="hidden" id="perm-edit-username">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ - นามสกุล</label><input type="text" id="perm-edit-name" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white" required></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">ตำแหน่ง / บทบาท</label><input type="text" id="perm-edit-role" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white" required></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">สถานะบัญชี</label><select id="perm-edit-status" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"><option value="active">ใช้งานปกติ (Active)</option><option value="suspended">ระงับชั่วคราว (Suspended)</option></select></div>
+        </div>
+        <div id="perm-requested-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+          <div><span class="font-bold">งานที่ผู้ใช้ขอไว้ตอนสมัคร:</span> <span id="perm-requested-list" class="ml-1"></span></div>
+          <button type="button" id="btn-apply-requested-perms" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold">อนุมัติตามที่ขอทั้งหมด</button>
+        </div>
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-sm font-bold text-slate-800">เลือกเมนูที่อนุญาตให้เข้าใช้งาน</label>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button type="button" data-preset="all" data-target="perm-checkboxes-grid" class="preset-perm-btn px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">ทุกงาน (Admin)</button>
+              <button type="button" data-preset="safety" data-target="perm-checkboxes-grid" class="preset-perm-btn px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-semibold">ชุดงาน จป.</button>
+              <button type="button" data-preset="cleaner" data-target="perm-checkboxes-grid" class="preset-perm-btn px-2.5 py-1 rounded-lg bg-pink-50 text-pink-700 border border-pink-200 font-semibold">ชุดงานห้องน้ำ</button>
+              <button type="button" data-preset="basic" data-target="perm-checkboxes-grid" class="preset-perm-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 font-semibold">เฉพาะแดชบอร์ด</button>
+            </div>
+          </div>
+          <div id="perm-checkboxes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" data-close-modal="modal-user-permissions" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-medium">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold">บันทึกสิทธิ์ลง Google Sheets</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Add User -->
+  <div id="modal-admin-add-user" class="fixed inset-0 bg-slate-900/60 z-[120] hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 bg-emerald-600 text-white flex justify-between items-center">
+        <h3 class="font-bold text-lg">เพิ่มผู้ใช้งานใหม่และกำหนดงาน</h3>
+        <button type="button" data-close-modal="modal-admin-add-user" class="p-1.5 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-admin-add-user" class="p-6 space-y-4 overflow-y-auto flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ - นามสกุล *</label><input type="text" id="admin-add-name" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1">ตำแหน่ง / บทบาท *</label><input type="text" id="admin-add-role" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Username *</label><input type="text" id="admin-add-username" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านเริ่มต้น *</label><input type="password" id="admin-add-password" placeholder="อย่างน้อย 6 ตัวอักษร" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+        </div>
+        <div id="admin-add-checkboxes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" data-close-modal="modal-admin-add-user" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-medium">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold">สร้างผู้ใช้งาน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Change Password -->
+  <div id="modal-change-password" class="fixed inset-0 bg-slate-900/60 z-[130] hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 bg-slate-800 text-white flex justify-between items-center">
+        <h3 class="font-bold text-base">เปลี่ยนรหัสผ่านผู้ใช้งาน</h3>
+        <button type="button" data-close-modal="modal-change-password" class="p-1.5 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-change-password" class="p-6 space-y-4">
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านปัจจุบัน *</label><input type="password" id="cp-current" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร) *</label><input type="password" id="cp-new" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">ยืนยันรหัสผ่านใหม่ *</label><input type="password" id="cp-confirm" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" required></div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-close-modal="modal-change-password" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-medium">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold">บันทึกรหัสผ่านใหม่</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Delete -->
+  <div id="modal-confirm-delete" class="fixed inset-0 bg-slate-900/60 z-[150] hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto"><i data-lucide="trash-2" class="w-6 h-6"></i></div>
+      <div>
+        <h3 class="text-lg font-bold text-slate-800">ยืนยันการลบข้อมูล?</h3>
+        <p id="confirm-delete-desc" class="text-sm text-slate-500 mt-1"></p>
+      </div>
+      <div class="flex justify-center gap-2">
+        <button type="button" data-close-modal="modal-confirm-delete" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-semibold">ยกเลิก</button>
+        <button type="button" id="btn-confirm-delete-execute" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold">ยืนยันลบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Chlorine Photo Preview -->
+  <div id="photo-modal" class="no-print fixed inset-0 z-[140] hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="photo-modal-title" class="text-sm font-bold text-slate-800 truncate">ภาพหลักฐานหลอดทดสอบคลอรีน</h3>
+        <button type="button" data-close-modal="photo-modal" class="p-1 rounded-lg text-slate-500 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="bg-slate-900 flex items-center justify-center max-h-[65vh] overflow-hidden">
+        <img id="photo-modal-img" src="" alt="ภาพหลักฐานคลอรีน" class="max-h-[65vh] w-auto object-contain">
+      </div>
+      <div id="photo-modal-caption" class="px-4 py-3 bg-slate-50 text-xs text-slate-700"></div>
+    </div>
+  </div>
+
+  <!-- Global Toast -->
+  <div id="system-toast" class="no-print fixed bottom-5 right-5 z-[300] hidden max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white bg-slate-900 transition-all"></div>
+
+  <!-- External Encapsulated Scripts (Strict CSP: ZERO inline scripts) -->
+  <script src="/chlorine.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>

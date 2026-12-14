@@ -1,0 +1,211 @@
+/* OHS Dashboard — โรงพยาบาลโพนสวรรค์ (Production Native UI Styles) */
+body {
+  font-family: 'Sarabun', 'Inter', sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Sidebar collapsed state */
+#sidebar.collapsed {
+  width: 5rem;
+}
+#sidebar.collapsed .sidebar-text,
+#sidebar.collapsed .sidebar-section-label {
+  display: none;
+}
+#sidebar.collapsed .menu-btn {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+#sidebar.collapsed #sidebar-brand-wrap {
+  justify-content: center;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fadeIn 0.22s ease-out forwards;
+}
+
+/* ================= CHLORINE MODULE STYLES ================= */
+#view-chlorine input[type='number']::-webkit-inner-spin-button,
+#view-chlorine input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+#view-chlorine input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+.chlorine-scale-bar {
+  background: linear-gradient(
+    90deg,
+    #f8fafc 0%,
+    #fefce8 7%,
+    #fef9c3 13.3%,
+    #fef08a 20%,
+    #fde047 33.3%,
+    #facc15 46.7%,
+    #eab308 66.7%,
+    #f59e0b 100%
+  );
+}
+
+.print-only {
+  display: none;
+}
+
+/* OFFICIAL A4 PORTRAIT PRINT LAYOUT (Exact 1-Page Fit for 31 Days) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 6mm 8.5mm;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    font-family: 'Sarabun', sans-serif !important;
+    font-size: 9pt !important;
+    line-height: 1.15 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  #sidebar,
+  #mobile-sidebar-backdrop,
+  #login-overlay,
+  #system-toast,
+  #main-layout > div > header,
+  .view-section:not(#view-chlorine),
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: inline !important;
+  }
+  #main-layout {
+    display: block !important;
+    opacity: 1 !important;
+    min-height: 0 !important;
+  }
+  #view-chlorine {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #tab-report {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+  #print-area {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+  #print-area > div {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .print-header-title {
+    font-size: 12.5pt !important;
+    font-weight: 700 !important;
+    margin-bottom: 1px !important;
+    color: #000000 !important;
+  }
+  .print-meta {
+    font-size: 8.8pt !important;
+    line-height: 1.25 !important;
+    color: #000000 !important;
+  }
+  .print-standard-box {
+    border: 1px solid #000000 !important;
+    background-color: #f8fafc !important;
+    padding: 2.5px 6px !important;
+    margin-top: 2px !important;
+    margin-bottom: 4px !important;
+    font-size: 7.9pt !important;
+    line-height: 1.22 !important;
+    color: #000000 !important;
+  }
+  table.report-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+  }
+  table.report-table th,
+  table.report-table td {
+    border: 1px solid #000000 !important;
+    padding: 1px 3px !important;
+    font-size: 8pt !important;
+    line-height: 1.12 !important;
+    vertical-align: middle !important;
+    word-wrap: break-word !important;
+    color: #000000 !important;
+  }
+  table.report-table th {
+    background-color: #e2e8f0 !important;
+    font-weight: 700 !important;
+    padding: 2.5px 2px !important;
+  }
+  table.report-table tbody tr {
+    height: 16.5px !important;
+    page-break-inside: avoid !important;
+  }
+  .print-summary-box {
+    margin-top: 4px !important;
+    padding-top: 3px !important;
+    font-size: 8.4pt !important;
+    line-height: 1.28 !important;
+    page-break-inside: avoid !important;
+    color: #000000 !important;
+  }
+  .print-signature-grid {
+    margin-top: 7px !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 14px !important;
+    font-size: 8.4pt !important;
+    line-height: 1.35 !important;
+    page-break-inside: avoid !important;
+    color: #000000 !important;
+  }
+  .print-inline-input {
+    border: none !important;
+    border-bottom: 1px dotted #000000 !important;
+    background: transparent !important;
+    padding: 0 2px !important;
+    outline: none !important;
+    font-size: 8.4pt !important;
+    color: #000000 !important;
+  }
+}

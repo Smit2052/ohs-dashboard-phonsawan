@@ -39,6 +39,21 @@
     return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
   }
 
+  function formatDisplayTime(raw) {
+    if (!raw) return '-';
+    const s = String(raw).replace(/^'/, '').trim();
+    const hm = s.match(/^(\d{1,2}):(\d{2})/);
+    if (hm) return `${pad2(hm[1])}:${hm[2]}`;
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) {
+      // Handle Google Sheets 1899 epoch LMT (+06:42 vs +07:00) offset cleanly
+      const hh = d.getHours();
+      const mm = d.getMinutes();
+      return `${pad2(hh)}:${pad2(mm)}`;
+    }
+    return s.slice(0, 10);
+  }
+
   function updateThaiDatePreview(isoStr) {
     const el = document.getElementById('thai-date-preview');
     if (!el) return;
@@ -279,7 +294,7 @@
     document.getElementById('point-input').value = rec.point;
     document.getElementById('clear-point-btn').classList.remove('hidden');
     document.getElementById('record-date').value = rec.date;
-    document.getElementById('record-time').value = rec.time;
+    document.getElementById('record-time').value = formatDisplayTime(rec.time).replace('-', '08:00');
     updateThaiDatePreview(rec.date);
     document.getElementById('chlorine-value').value = Number(rec.value).toFixed(2);
     document.getElementById('record-remarks').value = rec.remarks || '';
@@ -334,7 +349,7 @@
               ${badge}
               ${srcTag}
             </div>
-            <p class="text-xs text-slate-500">${escapeHTML(r.date)} เวลา ${escapeHTML(r.time)} น. • ค่าคลอรีน <strong class="text-slate-800">${Number(r.value).toFixed(2)} mg/L</strong> • ผู้ตรวจ: ${escapeHTML(r.inspector || '-')}</p>
+            <p class="text-xs text-slate-500">${escapeHTML(r.date)} เวลา ${escapeHTML(formatDisplayTime(r.time))} น. • ค่าคลอรีน <strong class="text-slate-800">${Number(r.value).toFixed(2)} mg/L</strong> • ผู้ตรวจ: ${escapeHTML(r.inspector || '-')}</p>
             ${r.remarks ? `<p class="text-xs text-slate-600">หมายเหตุ: ${escapeHTML(r.remarks)}</p>` : ''}
           </div>
           <div class="flex items-center gap-1.5 shrink-0">${photoBtn}${actions}</div>
@@ -417,7 +432,7 @@
         rowsHtml.push(`
           <tr>
             <td class="text-center font-bold">${d}</td>
-            <td class="text-center">${escapeHTML(rec.time || '-')}</td>
+            <td class="text-center">${escapeHTML(formatDisplayTime(rec.time))}</td>
             <td class="text-center font-bold">${Number(rec.value).toFixed(2)}</td>
             <td class="text-center ${evalCls}">${escapeHTML(evalText)}</td>
             <td>${escapeHTML(ptPrefix + (rec.remarks || '-'))}</td>
@@ -456,7 +471,7 @@
     const lines = [header.map(csvCell).join(',')];
     rows.forEach((r) => {
       const z = PIPE_ZONES[r.pipeZone] || PIPE_ZONES.mid;
-      lines.push([r.id, r.date, r.time, z.label, r.point, Number(r.value).toFixed(2), r.passed ? 'ผ่านเกณฑ์' : 'ไม่ผ่านเกณฑ์', r.remarks || '', r.inspector || ''].map(csvCell).join(','));
+      lines.push([r.id, r.date, formatDisplayTime(r.time), z.label, r.point, Number(r.value).toFixed(2), r.passed ? 'ผ่านเกณฑ์' : 'ไม่ผ่านเกณฑ์', r.remarks || '', r.inspector || ''].map(csvCell).join(','));
     });
 
     const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
@@ -496,7 +511,7 @@
         id: editingId || `CL-${Date.now()}`,
         originalId: editingId || '',
         date: sanitizeForSheet(date),
-        time: sanitizeForSheet(time),
+        time: "'" + String(time).replace(/^'/, '').trim(),
         pipeZone: selectedZone,
         point: sanitizeForSheet(point),
         value: Math.round(valNum * 100) / 100,

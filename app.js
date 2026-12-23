@@ -33,6 +33,7 @@
   let charts = {};
   let pendingDeleteFn = null;
   let cachedAdminUsers = [];
+  let cachedPm25Payload = null;
   let cachedPm25History = [];
   let cachedFireTanks = [];
   let cachedEmergencyLights = [];
@@ -476,97 +477,183 @@
       const resp = await callApi({ action: 'getData', system: 'pm25', nocache });
       if (resp.status !== 'success' || !resp.data) throw new Error(resp.message);
       loadedViews.pm25 = true;
-      const d = resp.data;
-      const st = d.station || {};
-
-      document.getElementById('pm25-updated-at').textContent = st.date ? `${st.date} ${st.time} น.` : (d.fetchedAt || '-');
-      document.getElementById('pm25-station-name').textContent = st.nameTH || 'ต.โพนสวรรค์';
-      document.getElementById('pm25-current-val').textContent = st.pm25 !== undefined ? Number(st.pm25).toFixed(1) : '-';
-      const lvlBadge = document.getElementById('pm25-level-badge');
-      lvlBadge.textContent = (st.level && st.level.label) ? st.level.label : 'ไม่มีข้อมูล';
-      lvlBadge.style.backgroundColor = (st.level && st.level.hex) ? `${st.level.hex}22` : '#f1f5f9';
-      lvlBadge.style.color = (st.level && st.level.hex) ? st.level.hex : '#475569';
-
-      document.getElementById('pm25-avg24').textContent = st.pm25Avg24hr ? Number(st.pm25Avg24hr).toFixed(1) : '-';
-      document.getElementById('pm25-aqi').textContent = st.aqi !== undefined ? String(st.aqi) : '-';
-      document.getElementById('pm25-temp').textContent = d.weather && d.weather.temperature !== undefined ? Number(d.weather.temperature).toFixed(1) : '-';
-      document.getElementById('pm25-weather-sub').textContent = d.weather
-        ? `ลม ${d.weather.windSpeed} กม./ชม. • โอกาสฝน ${d.weather.precipProb}%`
-        : 'ข้อมูลสภาพอากาศจากระบบต้นทาง';
-      document.getElementById('pm25-days-count').textContent = String(d.totalDays || 0);
-
-      // Hourly + Forecast Chart
-      const hourly = d.recentHourly || [];
-      const fc = d.forecast || [];
-      const hLabels = hourly.map((x) => `${x.time}`).concat(fc.map((f) => `+${f.horizonHours}h (${f.time})`));
-      const actualSeries = hourly.map((x) => x.pm25).concat(fc.map(() => null));
-      const fcSeries = hourly.map((_, i) => (i === hourly.length - 1 ? hourly[i].pm25 : null)).concat(fc.map((f) => f.pm25));
-
-      renderChart('pm25HourlyChart', {
-        type: 'line',
-        data: {
-          labels: hLabels,
-          datasets: [
-            { label: 'PM2.5 จริง (µg/m³)', data: actualSeries, borderColor: '#f59e0b', backgroundColor: '#f59e0b22', fill: true, tension: 0.3 },
-            { label: 'พยากรณ์ล่วงหน้า', data: fcSeries, borderColor: '#6366f1', borderDash: [5, 5], tension: 0.3 }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
-      });
-
-      // Daily History Chart (chronological)
-      const hist = (d.dailyHistory || []).slice().reverse();
-      cachedPm25History = hist;
-      renderChart('pm25DailyChart', {
-        type: 'line',
-        data: {
-          labels: hist.map((x) => x.date.slice(5)),
-          datasets: [
-            { label: 'เฉลี่ยรายวัน', data: hist.map((x) => x.avg), borderColor: '#059669', backgroundColor: '#05966920', fill: true, tension: 0.25 },
-            { label: 'สูงสุดรายวัน', data: hist.map((x) => x.max), borderColor: '#ef4444', tension: 0.25 }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
-      });
-
-      // Populate PM2.5 Year Filter & Render Monthly + Yearly Charts
-      populatePm25YearFilter(hist);
-      renderPm25MonthlyAndYearlyCharts(hist);
-
-      // Nearby Stations Grid
-      const grid = document.getElementById('pm25-nearby-grid');
-      const stations = d.nearbyStations || [];
-      if (stations.length === 0) {
-        grid.innerHTML = '<p class="text-xs text-slate-400 col-span-full">กำลังซิงค์ข้อมูลรายตำบล</p>';
-      } else {
-        grid.innerHTML = stations.map((s) => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
-            <p class="text-xs font-bold text-slate-800 truncate">${escapeHTML(s.nameTH)}</p>
-            <p class="text-xl font-extrabold mt-1" style="color:${escapeHTML((s.level && s.level.hex) || '#334155')}">${Number(s.pm25 || 0).toFixed(1)} <span class="text-[11px] font-normal text-slate-500">µg/m³</span></p>
-            <p class="text-[11px] text-slate-500">AQI ${escapeHTML(s.aqi)} • 24h: ${Number(s.pm25Avg24hr || 0).toFixed(1)}</p>
-          </div>
-        `).join('');
-      }
-
-      // Daily History Table
-      const tbody = document.getElementById('pm25-history-tbody');
-      const rows = d.dailyHistory || [];
-      tbody.innerHTML = rows.length === 0
-        ? '<tr><td colspan="7" class="py-8 text-center text-slate-400">ไม่พบประวัติค่าฝุ่น PM2.5</td></tr>'
-        : rows.map((r) => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHTML(r.date)}</td>
-            <td class="py-2.5 px-4 text-slate-600">${escapeHTML(r.stationName)}</td>
-            <td class="py-2.5 px-4 font-bold text-slate-800">${Number(r.avg).toFixed(1)}</td>
-            <td class="py-2.5 px-4 text-slate-600">${Number(r.min).toFixed(1)} – ${Number(r.max).toFixed(1)}</td>
-            <td class="py-2.5 px-4 text-slate-500">${escapeHTML(r.peakTime || '-')}</td>
-            <td class="py-2.5 px-4 font-semibold">${escapeHTML(r.aqiMax)}</td>
-            <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${escapeHTML(r.levelLabel)}</span></td>
-          </tr>
-        `).join('');
+      applyPm25Payload(resp.data);
     } catch (err) {
       showToast(err.message || 'ไม่สามารถโหลดข้อมูล PM2.5 ได้', true);
     }
+  }
+
+  async function syncPm25TambonNow() {
+    const btn = document.getElementById('btn-sync-pm25-tambon');
+    if (btn) {
+      btn.disabled = true;
+      btn.querySelector('span').textContent = 'กำลังบันทึกลงชีท...';
+    }
+    try {
+      const resp = await callApi({ action: 'pm25SyncTambon' });
+      if (resp.status !== 'success') throw new Error(resp.message || 'บันทึกรายตำบลไม่สำเร็จ');
+      if (resp.data) applyPm25Payload(resp.data);
+      showToast(resp.message || 'บันทึกข้อมูลรายตำบลลง Google Sheets เรียบร้อยแล้ว');
+    } catch (err) {
+      showToast(err.message || 'ไม่สามารถบันทึกข้อมูลรายตำบลได้', true);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.querySelector('span').textContent = 'บันทึกรายตำบลลงชีท';
+      }
+    }
+  }
+
+  function applyPm25Payload(d) {
+    cachedPm25Payload = d;
+    const st = d.station || {};
+
+    document.getElementById('pm25-updated-at').textContent = st.date ? `${st.date} ${st.time} น.` : (d.fetchedAt || '-');
+    document.getElementById('pm25-temp').textContent = d.weather && d.weather.temperature !== undefined ? Number(d.weather.temperature).toFixed(1) : '-';
+    document.getElementById('pm25-weather-sub').textContent = d.weather
+      ? `ลม ${d.weather.windSpeed} กม./ชม. • โอกาสฝน ${d.weather.precipProb}%`
+      : 'ข้อมูลสภาพอากาศจากระบบต้นทาง';
+
+    const sheetBadge = document.getElementById('pm25-master-sheet-badge');
+    if (sheetBadge) {
+      const ms = d.masterSheetStats || {};
+      const lastTxt = ms.lastSyncAt ? String(ms.lastSyncAt).replace('T', ' ').slice(0, 16) : '-';
+      sheetBadge.textContent = `บันทึกรายตำบลในชีท: ${ms.hourlyCount || 0} รายชั่วโมง • ${ms.dailyCount || 0} รายวัน (ซิงค์ ${lastTxt})`;
+    }
+
+    renderPm25BySelectedTambon();
+  }
+
+  function getSelectedTambonMeta(tid) {
+    const list = (cachedPm25Payload && Array.isArray(cachedPm25Payload.tambons)) ? cachedPm25Payload.tambons : [];
+    const found = list.find((t) => t.id === tid);
+    if (found) return { id: found.id, label: `ต.${found.name} (${found.id})`, shortLabel: `ต.${found.name}` };
+    return { id: 'all', label: 'ภาพรวม อ.โพนสวรรค์', shortLabel: 'อ.โพนสวรรค์' };
+  }
+
+  function renderPm25BySelectedTambon() {
+    if (!cachedPm25Payload) return;
+    const d = cachedPm25Payload;
+    const selEl = document.getElementById('pm25-tambon-select');
+    const selectedTid = selEl ? selEl.value : 'all';
+    const meta = getSelectedTambonMeta(selectedTid);
+
+    // 1. Update Hero KPI for selected Tambon or District primary station
+    const stations = Array.isArray(d.nearbyStations) ? d.nearbyStations : [];
+    let activeStation = d.station || {};
+    if (selectedTid !== 'all') {
+      const match = stations.find((s) => String(s.stationID || '').replace(/\.0$/, '') === selectedTid || String(s.nameTH || '').includes(meta.shortLabel.replace('ต.', '')));
+      if (match) activeStation = match;
+    }
+
+    document.getElementById('pm25-station-name').textContent = selectedTid === 'all' ? (activeStation.nameTH || 'ต.โพนสวรรค์') : meta.shortLabel;
+    document.getElementById('pm25-current-val').textContent = activeStation.pm25 !== undefined ? Number(activeStation.pm25).toFixed(1) : '-';
+    const lvlColor = (activeStation.level && activeStation.level.hex) ? activeStation.level.hex : getPm25LevelColor(activeStation.pm25);
+    const lvlBadge = document.getElementById('pm25-level-badge');
+    lvlBadge.textContent = (activeStation.level && activeStation.level.label) ? activeStation.level.label : 'ไม่มีข้อมูล';
+    lvlBadge.style.backgroundColor = `${lvlColor}22`;
+    lvlBadge.style.color = lvlColor;
+    document.getElementById('pm25-avg24').textContent = activeStation.pm25Avg24hr ? Number(activeStation.pm25Avg24hr).toFixed(1) : '-';
+    document.getElementById('pm25-aqi').textContent = activeStation.aqi !== undefined ? String(activeStation.aqi) : '-';
+
+    // 2. Select Hourly & Daily series for selected Tambon (or District)
+    let hourly = [];
+    let fc = [];
+    let dailyChrono = [];
+
+    if (selectedTid === 'all') {
+      hourly = d.recentHourly || [];
+      fc = d.forecast || [];
+      dailyChrono = (d.dailyHistory || []).slice().reverse();
+    } else {
+      hourly = (d.tambonHourly && Array.isArray(d.tambonHourly[selectedTid])) ? d.tambonHourly[selectedTid] : [];
+      fc = selectedTid === '481001' ? (d.forecast || []) : [];
+      dailyChrono = (d.tambonDaily && Array.isArray(d.tambonDaily[selectedTid])) ? d.tambonDaily[selectedTid].slice() : [];
+    }
+
+    document.getElementById('pm25-days-count').textContent = String(dailyChrono.length || 0);
+    const hScope = document.getElementById('pm25-hourly-scope');
+    if (hScope) hScope.textContent = meta.shortLabel;
+    const dScope = document.getElementById('pm25-daily-scope');
+    if (dScope) dScope.textContent = meta.shortLabel;
+
+    // 3. Chart 1: Hourly (+ 6h forecast when available)
+    const hLabels = hourly.map((x) => `${x.time}`).concat(fc.map((f) => `+${f.horizonHours}h (${f.time})`));
+    const actualSeries = hourly.map((x) => x.pm25).concat(fc.map(() => null));
+    const datasetsHourly = [
+      { label: `PM2.5 รายชั่วโมง (${meta.shortLabel})`, data: actualSeries.length ? actualSeries : [0], borderColor: '#f59e0b', backgroundColor: '#f59e0b22', fill: true, tension: 0.3 }
+    ];
+    if (fc.length > 0 && hourly.length > 0) {
+      const fcSeries = hourly.map((_, i) => (i === hourly.length - 1 ? hourly[i].pm25 : null)).concat(fc.map((f) => f.pm25));
+      datasetsHourly.push({ label: 'พยากรณ์ล่วงหน้า 6 ชม.', data: fcSeries, borderColor: '#6366f1', borderDash: [5, 5], tension: 0.3 });
+    }
+    renderChart('pm25HourlyChart', {
+      type: 'line',
+      data: { labels: hLabels.length ? hLabels : ['ไม่มีข้อมูลรายชั่วโมง'], datasets: datasetsHourly },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+
+    // 4. Chart 2: Daily (chronological)
+    cachedPm25History = dailyChrono;
+    renderChart('pm25DailyChart', {
+      type: 'line',
+      data: {
+        labels: dailyChrono.length ? dailyChrono.map((x) => x.date.slice(5)) : ['ไม่มีข้อมูลรายวัน'],
+        datasets: [
+          { label: `เฉลี่ยรายวัน (${meta.shortLabel})`, data: dailyChrono.length ? dailyChrono.map((x) => x.avg) : [0], borderColor: '#059669', backgroundColor: '#05966920', fill: true, tension: 0.25 },
+          { label: 'สูงสุดรายวัน', data: dailyChrono.length ? dailyChrono.map((x) => x.max) : [0], borderColor: '#ef4444', tension: 0.25 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+
+    // 5. Charts 3 & 4: Monthly + Yearly
+    populatePm25YearFilter(dailyChrono);
+    renderPm25MonthlyAndYearlyCharts(dailyChrono);
+
+    // 6. Clickable Nearby Subdistricts Grid (highlights active Tambon)
+    const grid = document.getElementById('pm25-nearby-grid');
+    if (stations.length === 0) {
+      grid.innerHTML = '<p class="text-xs text-slate-400 col-span-full">กำลังซิงค์ข้อมูลรายตำบล</p>';
+    } else {
+      grid.innerHTML = stations.map((s) => {
+        const sid = String(s.stationID || '').replace(/\.0$/, '').trim();
+        const isTambon = /^48100[1-7]$/.test(sid);
+        const isSelected = isTambon && sid === selectedTid;
+        const cardCls = isSelected
+          ? 'border-amber-500 bg-amber-50/90 ring-2 ring-amber-200 shadow-xs'
+          : (isTambon ? 'border-slate-200 bg-slate-50/70 hover:border-amber-400 hover:bg-white cursor-pointer' : 'border-slate-200 bg-slate-50/40');
+        const tCount = isTambon && d.tambonDaily && d.tambonDaily[sid] ? d.tambonDaily[sid].length : 0;
+        const tag = isTambon ? `data-tambon-card="${escapeHTML(sid)}"` : '';
+        return `
+          <div ${tag} class="p-3 rounded-xl border transition ${cardCls}">
+            <div class="flex items-center justify-between gap-1">
+              <p class="text-xs font-bold text-slate-800 truncate">${escapeHTML(s.nameTH)}</p>
+              ${isTambon ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500 shrink-0">${tCount} วัน</span>` : '<span class="text-[10px] text-slate-400 shrink-0">อ้างอิง</span>'}
+            </div>
+            <p class="text-xl font-extrabold mt-1" style="color:${escapeHTML((s.level && s.level.hex) || '#334155')}">${Number(s.pm25 || 0).toFixed(1)} <span class="text-[11px] font-normal text-slate-500">µg/m³</span></p>
+            <p class="text-[11px] text-slate-500">AQI ${escapeHTML(s.aqi)} • 24h: ${Number(s.pm25Avg24hr || 0).toFixed(1)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 7. Daily History Table (for selected Tambon or District)
+    const tbody = document.getElementById('pm25-history-tbody');
+    const tableRows = dailyChrono.slice().reverse();
+    tbody.innerHTML = tableRows.length === 0
+      ? '<tr><td colspan="7" class="py-8 text-center text-slate-400">ไม่พบประวัติค่าฝุ่น PM2.5 สำหรับพื้นที่ที่เลือก</td></tr>'
+      : tableRows.map((r) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHTML(r.date)}</td>
+          <td class="py-2.5 px-4 text-slate-600">${escapeHTML(r.tambonName ? 'ต.' + r.tambonName : (r.stationName || meta.shortLabel))}</td>
+          <td class="py-2.5 px-4 font-bold text-slate-800">${Number(r.avg).toFixed(1)}</td>
+          <td class="py-2.5 px-4 text-slate-600">${Number(r.min).toFixed(1)} – ${Number(r.max).toFixed(1)}</td>
+          <td class="py-2.5 px-4 text-slate-500">${escapeHTML(r.peakTime || '-')}</td>
+          <td class="py-2.5 px-4 font-semibold">${escapeHTML(r.aqiMax)}</td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${escapeHTML(r.levelLabel)}</span></td>
+        </tr>
+      `).join('');
   }
 
   function getPm25LevelColor(val) {
@@ -1351,6 +1438,30 @@
     const pm25YearFilter = document.getElementById('pm25-year-filter');
     if (pm25YearFilter) {
       pm25YearFilter.addEventListener('change', () => renderPm25MonthlyAndYearlyCharts(cachedPm25History));
+    }
+    const pm25TambonSel = document.getElementById('pm25-tambon-select');
+    if (pm25TambonSel) {
+      pm25TambonSel.addEventListener('change', renderPm25BySelectedTambon);
+    }
+    const btnSyncTambon = document.getElementById('btn-sync-pm25-tambon');
+    if (btnSyncTambon) {
+      btnSyncTambon.addEventListener('click', syncPm25TambonNow);
+    }
+    const btnTambonAll = document.getElementById('btn-pm25-tambon-all');
+    if (btnTambonAll) {
+      btnTambonAll.addEventListener('click', () => {
+        if (pm25TambonSel) pm25TambonSel.value = 'all';
+        renderPm25BySelectedTambon();
+      });
+    }
+    const nearbyGrid = document.getElementById('pm25-nearby-grid');
+    if (nearbyGrid) {
+      nearbyGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-tambon-card]');
+        if (!card || !pm25TambonSel) return;
+        pm25TambonSel.value = card.dataset.tambonCard;
+        renderPm25BySelectedTambon();
+      });
     }
     document.getElementById('fire-search').addEventListener('input', renderFireTable);
     document.getElementById('fire-building-filter').addEventListener('change', renderFireTable);

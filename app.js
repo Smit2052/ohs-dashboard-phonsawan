@@ -33,6 +33,7 @@
   let charts = {};
   let pendingDeleteFn = null;
   let cachedAdminUsers = [];
+  let cachedPm25History = [];
   let cachedFireTanks = [];
   let cachedEmergencyLights = [];
   let cachedRestroomZones = [];
@@ -515,6 +516,7 @@
 
       // Daily History Chart (chronological)
       const hist = (d.dailyHistory || []).slice().reverse();
+      cachedPm25History = hist;
       renderChart('pm25DailyChart', {
         type: 'line',
         data: {
@@ -526,6 +528,10 @@
         },
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
       });
+
+      // Populate PM2.5 Year Filter & Render Monthly + Yearly Charts
+      populatePm25YearFilter(hist);
+      renderPm25MonthlyAndYearlyCharts(hist);
 
       // Nearby Stations Grid
       const grid = document.getElementById('pm25-nearby-grid');
@@ -560,6 +566,233 @@
         `).join('');
     } catch (err) {
       showToast(err.message || 'ไม่สามารถโหลดข้อมูล PM2.5 ได้', true);
+    }
+  }
+
+  function getPm25LevelColor(val) {
+    const v = Number(val);
+    if (isNaN(v)) return '#94a3b8';
+    if (v <= 15.0) return '#0ea5e9'; // ดีมาก (ฟ้า)
+    if (v <= 25.0) return '#22c55e'; // ดี (เขียว)
+    if (v <= 37.5) return '#eab308'; // ปานกลาง (เหลือง)
+    if (v <= 75.0) return '#f97316'; // เริ่มมีผลกระทบ (ส้ม)
+    return '#ef4444';                // มีผลกระทบ (แดง)
+  }
+
+  function populatePm25YearFilter(hist) {
+    const sel = document.getElementById('pm25-year-filter');
+    if (!sel) return;
+    const prev = sel.value;
+    const years = Array.from(new Set(
+      (hist || [])
+        .map((r) => String(r.date || '').slice(0, 4))
+        .filter((y) => /^\d{4}$/.test(y))
+    )).sort();
+    sel.innerHTML = '<option value="">ทุกปี พ.ศ.</option>' + years.map((y) => {
+      const be = Number(y) + 543;
+      return `<option value="${escapeHTML(y)}">ปี พ.ศ. ${escapeHTML(be)}</option>`;
+    }).join('');
+    if (years.includes(prev)) sel.value = prev;
+  }
+
+  function renderPm25MonthlyAndYearlyCharts(hist) {
+    const thaiShortMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const yearFilterEl = document.getElementById('pm25-year-filter');
+    const selectedYear = yearFilterEl ? yearFilterEl.value : '';
+
+    const validRows = (hist || []).filter((r) => /^\d{4}-\d{2}-\d{2}/.test(String(r.date || '')));
+
+    // ---- 1. Monthly Aggregation ----
+    const monthlyRows = selectedYear ? validRows.filter((r) => r.date.startsWith(selectedYear + '-')) : validRows;
+    const monthMap = {};
+    monthlyRows.forEach((r) => {
+      const ym = r.date.slice(0, 7); // YYYY-MM
+      if (!monthMap[ym]) {
+        monthMap[ym] = { ym, sumAvg: 0, count: 0, min: Infinity, max: -Infinity, exceedDays: 0 };
+      }
+      const b = monthMap[ym];
+      const avgVal = Number(r.avg) || 0;
+      const minVal = Number(r.min);
+      const maxVal = Number(r.max);
+      b.sumAvg += avgVal;
+      b.count += 1;
+      if (!isNaN(minVal) && minVal < b.min) b.min = minVal;
+      if (!isNaN(maxVal) && maxVal > b.max) b.max = maxVal;
+      if (avgVal > 37.5) b.exceedDays += 1;
+    });
+
+    const monthKeys = Object.keys(monthMap).sort();
+    const mList = monthKeys.map((ym) => {
+      const b = monthMap[ym];
+      const [yStr, mStr] = ym.split('-');
+      const beShort = String(Number(yStr) + 543).slice(-2);
+      const avg = b.count > 0 ? Math.round((b.sumAvg / b.count) * 10) / 10 : 0;
+      return {
+        ym,
+        label: `${thaiShortMonths[Number(mStr) - 1]} ${beShort}`,
+        avg,
+        min: b.min === Infinity ? 0 : Math.round(b.min * 10) / 10,
+        max: b.max === -Infinity ? 0 : Math.round(b.max * 10) / 10,
+        days: b.count,
+        exceedDays: b.exceedDays
+      };
+    });
+
+    const mMeta = document.getElementById('pm25-monthly-meta');
+    if (mMeta) {
+      mMeta.textContent = mList.length > 0
+        ? `ข้อมูลจริง ${mList.length} เดือน (${monthlyRows.length} วัน)${selectedYear ? ` • ปี พ.ศ. ${Number(selectedYear) + 543}` : ''}`
+        : 'ยังไม่มีข้อมูลรายเดือนในช่วงที่เลือก';
+    }
+
+    renderChart('pm25MonthlyChart', {
+      type: 'bar',
+      data: {
+        labels: mList.length ? mList.map((m) => m.label) : ['ไม่มีข้อมูล'],
+        datasets: [
+          {
+            label: 'ค่าเฉลี่ยรายเดือน (µg/m³)',
+            data: mList.length ? mList.map((m) => m.avg) : [0],
+            backgroundColor: mList.length ? mList.map((m) => getPm25LevelColor(m.avg)) : ['#cbd5e1'],
+            borderRadius: 6,
+            order: 2
+          },
+          {
+            label: 'ค่าสูงสุดรายเดือน (µg/m³)',
+            type: 'line',
+            data: mList.length ? mList.map((m) => m.max) : [0],
+            borderColor: '#ef4444',
+            backgroundColor: '#ef4444',
+            pointRadius: 4,
+            tension: 0.25,
+            order: 1
+          },
+          {
+            label: 'ค่าต่ำสุดรายเดือน (µg/m³)',
+            type: 'line',
+            data: mList.length ? mList.map((m) => m.min) : [0],
+            borderColor: '#0ea5e9',
+            backgroundColor: '#0ea5e9',
+            borderDash: [4, 4],
+            pointRadius: 3,
+            tension: 0.25,
+            order: 1
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true } },
+        plugins: {
+          tooltip: {
+            callbacks: {
+              afterBody: (items) => {
+                if (!items.length || !mList[items[0].dataIndex]) return '';
+                const info = mList[items[0].dataIndex];
+                return [`บันทึกแล้ว: ${info.days} วัน`, `เกินมาตรฐาน (>37.5): ${info.exceedDays} วัน`];
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // ---- 2. Yearly Aggregation ----
+    const yearMap = {};
+    validRows.forEach((r) => {
+      const y = r.date.slice(0, 4);
+      if (!yearMap[y]) {
+        yearMap[y] = { y, sumAvg: 0, count: 0, min: Infinity, max: -Infinity, exceedDays: 0 };
+      }
+      const b = yearMap[y];
+      const avgVal = Number(r.avg) || 0;
+      const minVal = Number(r.min);
+      const maxVal = Number(r.max);
+      b.sumAvg += avgVal;
+      b.count += 1;
+      if (!isNaN(minVal) && minVal < b.min) b.min = minVal;
+      if (!isNaN(maxVal) && maxVal > b.max) b.max = maxVal;
+      if (avgVal > 37.5) b.exceedDays += 1;
+    });
+
+    const yearKeys = Object.keys(yearMap).sort();
+    const yList = yearKeys.map((y) => {
+      const b = yearMap[y];
+      const be = Number(y) + 543;
+      const avg = b.count > 0 ? Math.round((b.sumAvg / b.count) * 10) / 10 : 0;
+      return {
+        yearAD: y,
+        yearBE: be,
+        label: `พ.ศ. ${be}`,
+        avg,
+        min: b.min === Infinity ? 0 : Math.round(b.min * 10) / 10,
+        max: b.max === -Infinity ? 0 : Math.round(b.max * 10) / 10,
+        days: b.count,
+        exceedDays: b.exceedDays
+      };
+    });
+
+    const yMeta = document.getElementById('pm25-yearly-meta');
+    if (yMeta) {
+      yMeta.textContent = yList.length > 0
+        ? `ข้อมูลสะสม ${yList.length} ปี (รวม ${validRows.length} วัน จาก Google Sheets จริง)`
+        : 'ยังไม่มีข้อมูลรายปี';
+    }
+
+    renderChart('pm25YearlyChart', {
+      type: 'bar',
+      data: {
+        labels: yList.length ? yList.map((y) => y.label) : ['ไม่มีข้อมูล'],
+        datasets: [
+          {
+            label: 'ค่าต่ำสุดรายปี (µg/m³)',
+            data: yList.length ? yList.map((y) => y.min) : [0],
+            backgroundColor: '#38bdf8',
+            borderRadius: 6
+          },
+          {
+            label: 'ค่าเฉลี่ยรายปี (µg/m³)',
+            data: yList.length ? yList.map((y) => y.avg) : [0],
+            backgroundColor: yList.length ? yList.map((y) => getPm25LevelColor(y.avg)) : ['#cbd5e1'],
+            borderRadius: 6
+          },
+          {
+            label: 'ค่าสูงสุดรายปี (µg/m³)',
+            data: yList.length ? yList.map((y) => y.max) : [0],
+            backgroundColor: '#f87171',
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true } },
+        plugins: {
+          tooltip: {
+            callbacks: {
+              afterBody: (items) => {
+                if (!items.length || !yList[items[0].dataIndex]) return '';
+                const info = yList[items[0].dataIndex];
+                return [`จำนวนวันที่มีข้อมูล: ${info.days} วัน`, `วันเกินมาตรฐาน (>37.5): ${info.exceedDays} วัน`];
+              }
+            }
+          }
+        }
+      }
+    });
+
+    const yBadges = document.getElementById('pm25-yearly-badges');
+    if (yBadges) {
+      yBadges.innerHTML = yList.map((y) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700">
+          <strong>${escapeHTML(y.label)}:</strong>
+          เฉลี่ย <strong style="color:${escapeHTML(getPm25LevelColor(y.avg))}">${y.avg.toFixed(1)}</strong> µg/m³
+          • สูงสุด <strong class="text-rose-600">${y.max.toFixed(1)}</strong>
+          • บันทึก ${y.days} วัน (เกินเกณฑ์ ${y.exceedDays} วัน)
+        </span>
+      `).join('');
     }
   }
 
@@ -1115,6 +1348,10 @@
         tr.classList.toggle('hidden', !tr.textContent.toLowerCase().includes(q));
       });
     });
+    const pm25YearFilter = document.getElementById('pm25-year-filter');
+    if (pm25YearFilter) {
+      pm25YearFilter.addEventListener('change', () => renderPm25MonthlyAndYearlyCharts(cachedPm25History));
+    }
     document.getElementById('fire-search').addEventListener('input', renderFireTable);
     document.getElementById('fire-building-filter').addEventListener('change', renderFireTable);
     document.getElementById('emergency-search').addEventListener('input', renderEmergencyTable);

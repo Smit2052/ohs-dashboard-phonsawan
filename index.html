@@ -512,7 +512,7 @@
             </div>
           </div>
 
-          <!-- PM2.5 Charts -->
+          <!-- PM2.5 Charts (Hourly + Daily) -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
               <h3 class="font-bold text-slate-800 mb-3 text-sm">แนวโน้ม PM2.5 รายชั่วโมงล่าสุด & พยากรณ์ 6 ชม. (µg/m³)</h3>
@@ -521,6 +521,38 @@
             <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
               <h3 class="font-bold text-slate-800 mb-3 text-sm">แนวโน้มค่าเฉลี่ยและค่าสูงสุด PM2.5 รายวัน (µg/m³)</h3>
               <div class="h-64"><canvas id="pm25DailyChart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- PM2.5 Monthly & Yearly Charts -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                    <i data-lucide="calendar-days" class="w-4 h-4 text-amber-500"></i> กราฟสรุปค่าฝุ่น PM2.5 รายเดือน (µg/m³)
+                  </h3>
+                  <p id="pm25-monthly-meta" class="text-xs text-slate-500 mt-0.5">คำนวณจากฐานข้อมูลจริงรายวัน</p>
+                </div>
+                <select id="pm25-year-filter" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-slate-50 text-slate-700 outline-none focus:ring-2 focus:ring-amber-500">
+                  <option value="">ทุกปี พ.ศ.</option>
+                </select>
+              </div>
+              <div class="h-64"><canvas id="pm25MonthlyChart"></canvas></div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                    <i data-lucide="bar-chart-2" class="w-4 h-4 text-emerald-600"></i> กราฟสรุปค่าฝุ่น PM2.5 รายปี (µg/m³)
+                  </h3>
+                  <p id="pm25-yearly-meta" class="text-xs text-slate-500 mt-0.5">เปรียบเทียบค่าเฉลี่ย ต่ำสุด และสูงสุดรายปี</p>
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">เกณฑ์มาตรฐาน ≤ 37.5 µg/m³</span>
+              </div>
+              <div class="h-64"><canvas id="pm25YearlyChart"></canvas></div>
+              <div id="pm25-yearly-badges" class="flex flex-wrap gap-2 pt-1 text-xs"></div>
             </div>
           </div>
 

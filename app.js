@@ -518,7 +518,8 @@
     if (sheetBadge) {
       const ms = d.masterSheetStats || {};
       const lastTxt = ms.lastSyncAt ? String(ms.lastSyncAt).replace('T', ' ').slice(0, 16) : '-';
-      sheetBadge.textContent = `บันทึกรายตำบลในชีท: ${ms.hourlyCount || 0} รายชั่วโมง • ${ms.dailyCount || 0} รายวัน (ซิงค์ ${lastTxt})`;
+      const prefix = ms.separateSheet ? 'ชีทแยกรายตำบล' : 'บันทึกรายตำบลในชีท';
+      sheetBadge.textContent = `${prefix}: ${ms.hourlyCount || 0} รายชั่วโมง • ${ms.dailyCount || 0} รายวัน (ซิงค์ ${lastTxt})`;
     }
 
     renderPm25BySelectedTambon();

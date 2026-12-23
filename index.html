@@ -23,7 +23,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased overflow-x-hidden">
 
-  <!-- ================= 1. LOGIN & SIGN UP OVERLAY ================= -->
+  <!-- ================= 1. LOGIN OVERLAY (ADMIN-PROVISIONED ACCOUNTS ONLY) ================= -->
   <div id="login-overlay" class="fixed inset-0 z-[200] bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 flex items-center justify-center p-4 overflow-y-auto transition-opacity duration-300">
     <div class="bg-white/95 backdrop-blur-md w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-white/20 my-auto">
       <!-- Header -->
@@ -35,18 +35,8 @@
         <p class="text-emerald-100 text-sm mt-0.5">โรงพยาบาลโพนสวรรค์ จังหวัดนครพนม (OHS Dashboard)</p>
       </div>
 
-      <!-- Auth Tabs -->
-      <div class="grid grid-cols-2 bg-slate-100 p-1.5 mx-6 mt-5 rounded-2xl border border-slate-200/80">
-        <button type="button" id="auth-tab-login" class="py-2 rounded-xl text-sm font-bold bg-white text-emerald-700 shadow-xs transition flex items-center justify-center gap-1.5">
-          <i data-lucide="log-in" class="w-4 h-4"></i> เข้าสู่ระบบ
-        </button>
-        <button type="button" id="auth-tab-register" class="py-2 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1.5">
-          <i data-lucide="user-plus" class="w-4 h-4"></i> สมัครลงชื่อเข้าใช้
-        </button>
-      </div>
-
-      <!-- PANEL 1: LOGIN FORM -->
-      <form id="login-form" class="p-6 pt-5 space-y-4">
+      <!-- LOGIN FORM -->
+      <form id="login-form" class="p-6 space-y-4">
         <div id="login-error-box" class="hidden bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm flex items-start gap-2">
           <i data-lucide="alert-circle" class="w-4 h-4 mt-0.5 shrink-0"></i>
           <span id="login-error-text"></span>
@@ -74,59 +64,8 @@
 
         <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3 text-xs text-emerald-900 flex items-start gap-2">
           <i data-lucide="shield" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
-          <span>เชื่อมต่อฐานข้อมูลจริงผ่าน Google Apps Script แบบเข้ารหัส SHA-256 พร้อมระบบป้องกันการสุ่มรหัสผ่านและตรวจสอบสิทธิ์ทุกคำสั่ง</span>
+          <span>สำหรับเจ้าหน้าที่ที่ได้รับสิทธิ์เท่านั้น หากยังไม่มีบัญชีผู้ใช้งาน กรุณาติดต่อผู้ดูแลระบบ (Admin)</span>
         </div>
-      </form>
-
-      <!-- PANEL 2: REGISTER FORM -->
-      <form id="register-form" class="hidden p-6 pt-5 space-y-3.5 max-h-[70vh] overflow-y-auto">
-        <div id="reg-message-box" class="hidden px-4 py-3 rounded-xl text-xs sm:text-sm flex items-start gap-2 border">
-          <i id="reg-message-icon" data-lucide="alert-circle" class="w-4 h-4 mt-0.5 shrink-0"></i>
-          <span id="reg-message-text"></span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="reg-name" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ - นามสกุล <span class="text-rose-500">*</span></label>
-            <input type="text" id="reg-name" placeholder="เช่น นายสมชาย ใจดี" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" required>
-          </div>
-          <div>
-            <label for="reg-role" class="block text-xs font-semibold text-slate-700 mb-1">ตำแหน่ง / หน่วยงาน <span class="text-rose-500">*</span></label>
-            <input type="text" id="reg-role" placeholder="เช่น จป.วิชาชีพ / พยาบาล" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" required>
-          </div>
-        </div>
-
-        <div>
-          <label for="reg-username" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้งาน (ภาษาอังกฤษ/ตัวเลข 3–32 ตัว) <span class="text-rose-500">*</span></label>
-          <input type="text" id="reg-username" autocomplete="off" placeholder="เช่น somchai01" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" required>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน <span class="text-rose-500">*</span></label>
-            <input type="password" id="reg-password" autocomplete="new-password" placeholder="อย่างน้อย 6 ตัวอักษร" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" required>
-          </div>
-          <div>
-            <label for="reg-password-confirm" class="block text-xs font-semibold text-slate-700 mb-1">ยืนยันรหัสผ่าน <span class="text-rose-500">*</span></label>
-            <input type="password" id="reg-password-confirm" autocomplete="new-password" placeholder="กรอกรหัสผ่านอีกครั้ง" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" required>
-          </div>
-        </div>
-
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-slate-700">เลือกงาน / เมนูที่ต้องการขอเข้าใช้งาน</label>
-            <span class="text-[11px] text-slate-500">แอดมินพิจารณาอนุมัติ</span>
-          </div>
-          <div id="reg-task-checkboxes" class="grid grid-cols-2 gap-1.5 text-xs"></div>
-        </div>
-
-        <button type="submit" id="reg-submit-btn" class="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-teal-600/20 transition flex items-center justify-center gap-2">
-          <i data-lucide="user-plus" class="w-4 h-4"></i> <span>ยืนยันการสมัครสมาชิก</span>
-        </button>
-
-        <p class="text-[11px] text-center text-slate-500">
-          บัญชีใหม่จะได้รับสิทธิ์เฉพาะ <strong>แดชบอร์ดรวม</strong> เบื้องต้น และส่งคำขอไปยังผู้ดูแลระบบ (ไม่สามารถขอสิทธิ์ Admin เองได้)
-        </p>
       </form>
     </div>
   </div>

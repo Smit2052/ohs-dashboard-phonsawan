@@ -131,42 +131,10 @@
 
   /* ================= AUTHENTICATION & SESSION ================= */
 
-  function switchAuthTab(tab) {
-    const isLogin = tab === 'login';
-    document.getElementById('login-form').classList.toggle('hidden', !isLogin);
-    document.getElementById('register-form').classList.toggle('hidden', isLogin);
-    document.getElementById('auth-tab-login').className = isLogin
-      ? 'py-2 rounded-xl text-sm font-bold bg-white text-emerald-700 shadow-xs transition flex items-center justify-center gap-1.5'
-      : 'py-2 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1.5';
-    document.getElementById('auth-tab-register').className = !isLogin
-      ? 'py-2 rounded-xl text-sm font-bold bg-white text-teal-700 shadow-xs transition flex items-center justify-center gap-1.5'
-      : 'py-2 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1.5';
-  }
-
-  function renderRegisterTaskCheckboxes() {
-    const container = document.getElementById('reg-task-checkboxes');
-    if (!container) return;
-    container.innerHTML = MENU_CATALOG.filter((m) => m.signupAllowed).map((m) => `
-      <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-2.5 py-2 cursor-pointer hover:border-teal-400 transition">
-        <input type="checkbox" name="reg-task" value="${escapeHTML(m.id)}" class="rounded text-teal-600 focus:ring-teal-500">
-        <span class="font-medium text-slate-700 truncate">${escapeHTML(m.short)}</span>
-      </label>
-    `).join('');
-  }
-
   function showLoginError(msg) {
     const box = document.getElementById('login-error-box');
     const txt = document.getElementById('login-error-text');
     if (!msg) { box.classList.add('hidden'); return; }
-    txt.textContent = msg;
-    box.classList.remove('hidden');
-  }
-
-  function showRegMessage(msg, isSuccess = false) {
-    const box = document.getElementById('reg-message-box');
-    const txt = document.getElementById('reg-message-text');
-    if (!msg) { box.classList.add('hidden'); return; }
-    box.className = `px-4 py-3 rounded-xl text-xs sm:text-sm flex items-start gap-2 border ${isSuccess ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-700'}`;
     txt.textContent = msg;
     box.classList.remove('hidden');
   }
@@ -196,47 +164,6 @@
     } finally {
       btn.disabled = false;
       btn.querySelector('span').textContent = 'เข้าสู่ระบบ';
-    }
-  }
-
-  async function handleRegisterSubmit(e) {
-    e.preventDefault();
-    showRegMessage('');
-    const name = document.getElementById('reg-name').value.trim();
-    const roleDisplay = document.getElementById('reg-role').value.trim();
-    const username = document.getElementById('reg-username').value.trim().toLowerCase();
-    const pass = document.getElementById('reg-password').value;
-    const pass2 = document.getElementById('reg-password-confirm').value;
-    const requestedPermissions = Array.from(document.querySelectorAll('input[name="reg-task"]:checked')).map((el) => el.value);
-
-    if (pass.length < 6) { showRegMessage('รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร'); return; }
-    if (pass !== pass2) { showRegMessage('รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน'); return; }
-
-    const btn = document.getElementById('reg-submit-btn');
-    btn.disabled = true;
-    btn.querySelector('span').textContent = 'กำลังสมัครสมาชิก...';
-    try {
-      const passwordHash = await sha256Hex(pass);
-      const resp = await callApi({
-        action: 'register',
-        name: sanitizeForSheet(name),
-        roleDisplay: sanitizeForSheet(roleDisplay),
-        username,
-        passwordHash,
-        requestedPermissions
-      });
-      if (resp.status !== 'success') {
-        showRegMessage(resp.message || 'ไม่สามารถสมัครสมาชิกได้');
-        return;
-      }
-      showRegMessage(resp.message || 'สมัครสมาชิกสำเร็จ! สามารถเข้าสู่ระบบได้ทันที', true);
-      document.getElementById('register-form').reset();
-      document.getElementById('login-username').value = username;
-    } catch (err) {
-      showRegMessage(err.message || 'เกิดข้อผิดพลาดในการสมัครสมาชิก');
-    } finally {
-      btn.disabled = false;
-      btn.querySelector('span').textContent = 'ยืนยันการสมัครสมาชิก';
     }
   }
 
@@ -1389,11 +1316,8 @@
   /* ================= CRUD MODAL SUBMIT HANDLERS ================= */
 
   function bindAllEvents() {
-    // Auth Tabs & Forms
-    document.getElementById('auth-tab-login').addEventListener('click', () => switchAuthTab('login'));
-    document.getElementById('auth-tab-register').addEventListener('click', () => switchAuthTab('register'));
+    // Auth Forms
     document.getElementById('login-form').addEventListener('submit', handleLoginSubmit);
-    document.getElementById('register-form').addEventListener('submit', handleRegisterSubmit);
     document.getElementById('btn-logout').addEventListener('click', handleLogout);
 
     // Sidebar Navigation & Collapse
@@ -1837,7 +1761,6 @@
 
   /* ================= BOOTSTRAP ================= */
   document.addEventListener('DOMContentLoaded', () => {
-    renderRegisterTaskCheckboxes();
     bindAllEvents();
     refreshIcons();
     restoreSessionOnBoot();

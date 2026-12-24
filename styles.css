@@ -1,4 +1,4 @@
-/* OHS Dashboard — โรงพยาบาลโพนสวรรค์ (Production Native UI Styles) */
+/* ระบบงานอาชีวอนามัย ความปลอดภัย และงานสุขาภิบาลน้ำและอาหาร — โรงพยาบาลโพนสวรรค์ */
 body {
   font-family: 'Sarabun', 'Inter', sans-serif;
 }
@@ -92,6 +92,7 @@ body {
   }
   #sidebar,
   #mobile-sidebar-backdrop,
+  #boot-loading-overlay,
   #login-overlay,
   #system-toast,
   #main-layout > div > header,

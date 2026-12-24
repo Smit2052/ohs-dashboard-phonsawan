@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <title>ระบบบริหารจัดการงานอาชีวอนามัยและความปลอดภัย | รพ.โพนสวรรค์</title>
+  <title>ระบบงานอาชีวอนามัย ความปลอดภัย และงานสุขาภิบาลน้ำและอาหาร | รพ.โพนสวรรค์</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -23,6 +23,15 @@
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased overflow-x-hidden">
 
+  <!-- ================= 0. SESSION BOOT LOADER (PREVENT LOGIN FLASH ON RELOAD) ================= -->
+  <div id="boot-loading-overlay" class="hidden fixed inset-0 z-[250] bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 flex flex-col items-center justify-center p-4 text-white">
+    <div class="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center mb-3 border border-white/20 animate-pulse">
+      <i data-lucide="shield-check" class="w-8 h-8 text-emerald-300"></i>
+    </div>
+    <p class="text-base font-bold text-center">ระบบงานอาชีวอนามัย ความปลอดภัย และงานสุขาภิบาลน้ำและอาหาร</p>
+    <p class="text-xs text-emerald-200 mt-1">กำลังตรวจสอบสิทธิ์การเข้าใช้งาน...</p>
+  </div>
+
   <!-- ================= 1. LOGIN OVERLAY (ADMIN-PROVISIONED ACCOUNTS ONLY) ================= -->
   <div id="login-overlay" class="fixed inset-0 z-[200] bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 flex items-center justify-center p-4 overflow-y-auto transition-opacity duration-300">
     <div class="bg-white/95 backdrop-blur-md w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-white/20 my-auto">
@@ -31,8 +40,8 @@
         <div class="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-2.5 shadow-inner border border-white/20">
           <i data-lucide="shield-check" class="w-8 h-8 text-white"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">ระบบอาชีวอนามัยและความปลอดภัย</h1>
-        <p class="text-emerald-100 text-sm mt-0.5">โรงพยาบาลโพนสวรรค์ จังหวัดนครพนม (OHS Dashboard)</p>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-snug">ระบบงานอาชีวอนามัย ความปลอดภัย<br>และงานสุขาภิบาลน้ำและอาหาร</h1>
+        <p class="text-emerald-100 text-sm mt-1">โรงพยาบาลโพนสวรรค์ จังหวัดนครพนม</p>
       </div>
 
       <!-- LOGIN FORM -->
@@ -83,8 +92,8 @@
             <i data-lucide="shield-check" class="w-5 h-5"></i>
           </div>
           <div class="sidebar-text leading-tight overflow-hidden">
-            <h2 class="font-bold text-white text-sm truncate">OHS รพ.โพนสวรรค์</h2>
-            <p class="text-[11px] text-emerald-400 truncate">อาชีวอนามัยและความปลอดภัย</p>
+            <h2 class="font-bold text-white text-sm truncate">อาชีวอนามัยฯ &amp; สุขาภิบาล</h2>
+            <p class="text-[11px] text-emerald-400 truncate">น้ำและอาหาร • รพ.โพนสวรรค์</p>
           </div>
         </div>
         <button type="button" id="btn-sidebar-collapse" title="ย่อ/ขยายเมนู" class="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">

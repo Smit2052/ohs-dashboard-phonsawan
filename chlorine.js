@@ -402,7 +402,8 @@
     const byDay = {};
     monthRecs.forEach((r) => {
       const dayNum = Number(r.date.split('-')[2]);
-      if (!byDay[dayNum]) byDay[dayNum] = r;
+      if (!byDay[dayNum]) byDay[dayNum] = [];
+      byDay[dayNum].push(r);
     });
 
     const daysInMonth = new Date(yearAD, monthIdx + 1, 0).getDate();
@@ -417,29 +418,33 @@
         rowsHtml.push(`<tr class="bg-slate-50/70"><td class="text-center text-slate-400">${d}</td><td colspan="5" class="text-center text-slate-300">-</td><td class="no-print text-center text-slate-300">-</td></tr>`);
         continue;
       }
-      const rec = byDay[d];
-      if (!rec) {
+      const dayRecs = byDay[d];
+      if (!dayRecs || dayRecs.length === 0) {
         rowsHtml.push(`<tr><td class="text-center font-semibold">${d}</td><td class="text-center text-slate-300"></td><td class="text-center text-slate-300"></td><td class="text-center text-slate-300"></td><td></td><td></td><td class="no-print text-center text-slate-300">-</td></tr>`);
       } else {
         totalDays++;
-        if (rec.passed) passDays++; else failDays++;
-        const evalText = rec.passed ? 'ผ่านเกณฑ์' : (rec.status === 'fail_high' ? 'ไม่ผ่าน (สูง)' : 'ไม่ผ่าน (ต่ำ)');
-        const evalCls = rec.passed ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold';
-        const ptPrefix = pointVal === 'all' ? `[${rec.point}] ` : '';
-        const photoCell = rec.photoThumb && rec.photoThumb.startsWith('data:image/')
-          ? `<button type="button" data-cl-photo="${escapeHTML(rec.id)}" class="text-sky-600 underline text-[11px] font-bold">ดูภาพ</button>`
-          : '<span class="text-slate-300">-</span>';
-        rowsHtml.push(`
-          <tr>
-            <td class="text-center font-bold">${d}</td>
-            <td class="text-center">${escapeHTML(formatDisplayTime(rec.time))}</td>
-            <td class="text-center font-bold">${Number(rec.value).toFixed(2)}</td>
-            <td class="text-center ${evalCls}">${escapeHTML(evalText)}</td>
-            <td>${escapeHTML(ptPrefix + (rec.remarks || '-'))}</td>
-            <td class="text-center">${escapeHTML(rec.inspector || '-')}</td>
-            <td class="no-print text-center">${photoCell}</td>
-          </tr>
-        `);
+        const dayAllPassed = dayRecs.every((r) => r.passed);
+        if (dayAllPassed) passDays++; else failDays++;
+
+        dayRecs.forEach((rec, idx) => {
+          const evalText = rec.passed ? 'ผ่านเกณฑ์' : (rec.status === 'fail_high' ? 'ไม่ผ่าน (สูง)' : 'ไม่ผ่าน (ต่ำ)');
+          const evalCls = rec.passed ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold';
+          const ptPrefix = pointVal === 'all' ? `[${rec.point}] ` : '';
+          const photoCell = rec.photoThumb && rec.photoThumb.startsWith('data:image/')
+            ? `<button type="button" data-cl-photo="${escapeHTML(rec.id)}" class="text-sky-600 underline text-[11px] font-bold">ดูภาพ</button>`
+            : '<span class="text-slate-300">-</span>';
+          rowsHtml.push(`
+            <tr>
+              <td class="text-center font-bold">${idx === 0 ? d : ''}</td>
+              <td class="text-center">${escapeHTML(formatDisplayTime(rec.time))}</td>
+              <td class="text-center font-bold">${Number(rec.value).toFixed(2)}</td>
+              <td class="text-center ${evalCls}">${escapeHTML(evalText)}</td>
+              <td>${escapeHTML(ptPrefix + (rec.remarks || '-'))}</td>
+              <td class="text-center">${escapeHTML(rec.inspector || '-')}</td>
+              <td class="no-print text-center">${photoCell}</td>
+            </tr>
+          `);
+        });
       }
     }
     tbody.innerHTML = rowsHtml.join('');

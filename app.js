@@ -175,11 +175,17 @@
     showToast('ออกจากระบบเรียบร้อยแล้ว');
   }
 
+  function setBootLoader(show) {
+    const el = document.getElementById('boot-loading-overlay');
+    if (el) el.classList.toggle('hidden', !show);
+  }
+
   function clearSessionAndShowLogin(notice) {
     sessionToken = '';
     currentUser = null;
     loadedViews = {};
     try { localStorage.removeItem(STORAGE_TOKEN_KEY); } catch (e) {}
+    setBootLoader(false);
     document.getElementById('main-layout').classList.add('hidden', 'opacity-0');
     document.getElementById('login-overlay').classList.remove('hidden');
     if (notice) showLoginError(notice);
@@ -203,6 +209,7 @@
     const adminDiv = document.getElementById('admin-section-divider');
     if (adminDiv) adminDiv.classList.toggle('hidden', !hasPermission('settings'));
 
+    setBootLoader(false);
     document.getElementById('login-overlay').classList.add('hidden');
     const mainEl = document.getElementById('main-layout');
     mainEl.classList.remove('hidden');
@@ -226,6 +233,7 @@
     try { saved = localStorage.getItem(STORAGE_TOKEN_KEY) || ''; } catch (e) {}
     if (!saved) return;
     sessionToken = saved;
+    setBootLoader(true);
     try {
       const resp = await callApi({ action: 'session' });
       if (resp.status === 'success' && resp.user) {
@@ -259,7 +267,7 @@
     });
 
     const meta = MENU_CATALOG.find((m) => m.id === viewId);
-    document.getElementById('header-title').textContent = meta ? meta.label : 'OHS Dashboard';
+    document.getElementById('header-title').textContent = meta ? meta.label : 'ระบบงานอาชีวอนามัยฯ และสุขาภิบาลน้ำและอาหาร';
     toggleMobileSidebar(false);
 
     // Lazy load view data only when opened

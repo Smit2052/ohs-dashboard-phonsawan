@@ -20,19 +20,48 @@ body {
 
 /* Sidebar collapsed state */
 #sidebar.collapsed {
-  width: 5rem;
+  width: 4.5rem;
 }
+#sidebar.collapsed .sidebar-brand-info,
 #sidebar.collapsed .sidebar-text,
 #sidebar.collapsed .sidebar-section-label {
   display: none;
+}
+#sidebar.collapsed #sidebar-brand-wrap {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+  gap: 0;
+}
+#sidebar.collapsed #btn-sidebar-collapse {
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+}
+#sidebar.collapsed #btn-sidebar-collapse:hover {
+  background-color: #334155;
+  color: #ffffff;
+}
+#sidebar.collapsed #sidebar-toggle-icon {
+  transform: rotate(180deg);
+}
+#sidebar.collapsed nav {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
 }
 #sidebar.collapsed .menu-btn {
   justify-content: center;
   padding-left: 0;
   padding-right: 0;
+  gap: 0;
 }
-#sidebar.collapsed #sidebar-brand-wrap {
-  justify-content: center;
+#sidebar.collapsed #admin-section-divider {
+  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+  border-top: 1px solid #1e293b;
 }
 
 @keyframes fadeIn {

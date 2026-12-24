@@ -86,18 +86,18 @@
 
     <!-- SIDEBAR -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0 transition-all duration-300 -translate-x-full lg:translate-x-0 shadow-xl">
-      <div id="sidebar-brand-wrap" class="h-16 px-4 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-3 overflow-hidden">
+      <div id="sidebar-brand-wrap" class="h-16 px-3.5 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div class="sidebar-brand-info flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow">
             <i data-lucide="shield-check" class="w-5 h-5"></i>
           </div>
-          <div class="sidebar-text leading-tight overflow-hidden">
-            <h2 class="font-bold text-white text-sm truncate">อาชีวอนามัยฯ &amp; สุขาภิบาล</h2>
+          <div class="sidebar-text leading-tight min-w-0">
+            <h2 class="font-bold text-white text-[13px] leading-snug">อาชีวอนามัยฯ &amp; สุขาภิบาล</h2>
             <p class="text-[11px] text-emerald-400 truncate">น้ำและอาหาร • รพ.โพนสวรรค์</p>
           </div>
         </div>
         <button type="button" id="btn-sidebar-collapse" title="ย่อ/ขยายเมนู" class="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">
-          <i id="sidebar-toggle-icon" data-lucide="panel-left-close" class="w-4 h-4"></i>
+          <i id="sidebar-toggle-icon" data-lucide="panel-left-close" class="w-4 h-4 transition-transform duration-200"></i>
         </button>
         <button type="button" id="btn-mobile-sidebar-close" title="ปิดเมนู" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
           <i data-lucide="x" class="w-5 h-5"></i>
